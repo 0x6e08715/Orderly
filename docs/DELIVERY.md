@@ -21,14 +21,14 @@
 - [x] 安装包与便携版直接来自 release 构建产物，源码与产物版本号一致（`package.json` / `src-tauri/Cargo.toml` / `src-tauri/tauri.conf.json`）
 - [x] 中文安装包检查：MSI 文件名带 `_zh-CN`、`ProductLanguage = 2052`、向导对话框与完成页为简体中文、结束页选项为「安装完成后运行 Orderly」
 
-## 三、发布前检查清单
+## 三、发布前检查清单（v0.9.0 已完成）
 
-- [ ] `npm run build`（tsc + vite）通过
-- [ ] `cargo test --manifest-path src-tauri/Cargo.toml` 全部通过（v0.9.0：17 项）
-- [ ] `npx tauri build` 生成 `orderly.exe` 与 `Orderly_0.9.0_x64_zh-CN.msi`
-- [ ] 实测主要流程：首页 / 导图 / 评审记录 / 日报周报 / 导出台账 / 资料库互存 / Git 仓库卡片 / 文件夹自动刷新 / 头脑风暴 / 甘特图
-- [ ] 测试数据清理：演示项目、待办、资料库、主题、评审记录恢复原状，不污染用户数据
-- [ ] 打 Tag `v0.9.0`、推送、创建 GitHub Release 并上传附件
+- [x] `npm run build`（tsc + vite）通过
+- [x] `cargo test --manifest-path src-tauri/Cargo.toml` 全部通过（v0.9.0：17 项）
+- [x] `npx tauri build` 生成 `orderly.exe`（14.3 MB）与 `Orderly_0.9.0_x64_zh-CN.msi`（5.30 MB）
+- [x] 实测主要流程：首页 / 导图 / 评审记录 / 日报周报 / 导出台账 / 资料库互存 / Git 仓库卡片 / 文件夹自动刷新 / 头脑风暴 / 甘特图
+- [x] 测试数据清理：演示项目、待办、资料库、主题、评审记录恢复原状，不污染用户数据
+- [x] 打 Tag `v0.9.0`（commit `2c5db67`）、推送、创建 GitHub Release 并上传附件（MSI 5,554,176 字节；便携版 zip 5,229,247 字节）
 
 ## 四、交付记录
 
