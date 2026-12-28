@@ -1,185 +1,237 @@
-# Orderly
+<div align="center">
 
-面向**软件项目管理**的本地优先桌面工具（Tauri 2 + Rust + React）：用思维导图管理需求、设计、测试、发布资料与团队经验。
+<img src="docs/screenshots/icon.png" width="112" alt="Orderly" />
 
-- 项目文件夹**不搬家**：只读取目录结构，自动生成思维导图
-- 文件版本自动成组（`-修改稿`、`_最终版`、`v2`、`(1)` 等），每组标定稿，导图只显示定稿
-- 导图支持**全部折叠 / 全部展开**、单目录折叠、滚轮缩放、聚焦节点
-- 点击 / 右键即可预览图片、视频、音频、PDF、Word（docx）、Excel（xlsx）、文本（UTF-8 / GBK）
-- **软件项目模板**：软件开发 / 产品迭代 / 版本发布 / 客户实施交付 / 运维与支持 / 个人资料整理 / 其他项目，阶段、字段叫法、状态自动配好
-- 项目字段新增 **代码仓库 / 项目链接**（可点击打开）与 **技术栈 / 标签**
-- **资料库**：标准规范编号自动识别（`GBT 8567-2006`、`GB_T 25000.51-2016` 都会规范成 `GB/T …`）、类型自动归类（标准规范 / 合同协议 / 文档模板 / 产品与技术文档 / 截图与原型）、类型可自定义
-- **知识库**：需求评审纪要、发布检查清单、排障复盘等模板；Markdown 渲染、历史版本（30 个）与恢复
+<h1>Orderly</h1>
+
+<p><strong>本地优先的软件项目管理桌面工具</strong></p>
+<p>思维导图 · 头脑风暴 · 甘特图 · 评审记录 · 日报周报 · 资料库 · 知识库 · 待办</p>
+
+<p>
+  <a href="https://github.com/0x6e08715/Orderly/releases/latest"><img src="https://img.shields.io/github/v/release/0x6e08715/Orderly?style=flat-square&amp;color=007aff&amp;label=release" alt="Release" /></a>
+  <a href="https://github.com/0x6e08715/Orderly/releases"><img src="https://img.shields.io/github/downloads/0x6e08715/Orderly/total?style=flat-square&amp;color=34c759" alt="Downloads" /></a>
+  <a href="#下载与安装"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-007aff?style=flat-square" alt="Platform" /></a>
+  <a href="https://tauri.app"><img src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&amp;logo=tauri&amp;logoColor=white" alt="Tauri 2" /></a>
+  <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/Rust-stable-B7410E?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust" /></a>
+  <a href="https://react.dev"><img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&amp;logo=react&amp;logoColor=black" alt="React 19" /></a>
+</p>
+
+<p>
+  <a href="#下载与安装">下载</a> ·
+  <a href="#功能亮点">功能亮点</a> ·
+  <a href="#界面截图">界面截图</a> ·
+  <a href="#快捷键">快捷键</a> ·
+  <a href="#开发与构建">开发</a> ·
+  <a href="docs/CHANGELOG.md">更新日志</a>
+</p>
+
+</div>
+
+---
+
+**Orderly** 是一款面向软件项目管理的本地优先桌面工具：项目资料仍留在原来的文件夹里，只读取目录结构，自动生成可缩放的思维导图；再配合头脑风暴画布、甘特图、评审记录、日报周报、资料库、知识库与待办，把需求、设计、测试、发布和复盘串在一处。
+
+全部数据保存在本机 SQLite（`%APPDATA%\com.orderly.desktop\orderly.db`），不联网也能用。
+
+![Orderly 项目思维导图](docs/screenshots/mindmap.png)
+
+## 功能亮点
+
+### 🗂 项目与思维导图
+
+- **软件项目模板**：软件开发 / 产品迭代 / 版本发布 / 客户实施交付 / 运维与支持 / 个人资料整理 / 其他项目，阶段、字段与状态自动配好
+- **项目文件夹不搬家**：自动扫描目录生成思维导图；新建项目默认在安装目录 `projects\<项目名>` 创建资料文件夹
+- **版本组自动识别**：`-修改稿`、`_最终版`、`v2`、`(1)` 等自动归组，每组可标定稿，导图只显示定稿
+- **右键菜单**：预览、设为定稿、**存入资料库**、在资源管理器中显示、归入主题；支持全部折叠 / 展开、滚轮缩放、聚焦节点、拖动平移
+- **文件预览**：图片、视频、音频、PDF、Word（docx）、Excel（xlsx）、Markdown / 文本（UTF-8 / GBK）
+- **搜索与整理**：项目内搜索（空格分词、`!排除`）、文件备注、主题（同一文件可归入多个主题，原文件不动）
+- **文件夹自动刷新**：后台每 4 秒对比文件夹指纹，外部新增 / 修改 / 删除文件后自动重扫导图并刷新预览
+- **Git 仓库状态**：分支、工作区状态（已暂存 / 已修改 / 未跟踪）、领先 / 落后远端、remote 链接与最近提交（只读，不执行提交）
+
+### 💡 头脑风暴
+
+- **无限画布**：便签（临时记录）、思维导图节点、自由画笔（7 色 × 3 档粗细）与橡皮、右侧速记面板
+- **思维导图**：`Tab` / 按钮加子节点、自动整理成树形、曲线连线跟随节点颜色；最多 60 步撤销 / 重做
+- 三个模板（空白画布 / 思维导图 / 便签墙），修改后自动保存，切换画布或离开板块自动落盘
+
+### 📅 甘特图
+
+- 按项目排期：**拖动任务条改期、拖两端调整工期**（按天吸附），里程碑菱形标记，进度百分比填充
+- 日 / 周 / 月三种时间粒度、今日线与「今天」定位、周末底纹与月份分隔
+- 任务编辑弹窗（负责人 / 起止日期 / 进度 / 里程碑）；**从待办导入**一键把本项目未完成且带截止日期的待办转为任务
+
+### 📋 评审记录与汇报
+
+- **评审记录**（项目页签）：评审日期、类型（需求 / 设计 / 测试 / 发布 / 复盘）、结论（通过 / 有条件通过 / 不通过 / 待定）、主持人、参与人、评审对象 / 版本、意见与问题、跟进事项
+- **日报周报**（项目页签）：今日完成 / 明日计划 / 问题与风险三段式，一行一条；「从待办带入」按周期汇总完成与到期的待办；支持按署名多人各写一份、一键复制纯文本
+- **项目台账导出**：工作区顶栏「导出台账」导出 Markdown —— 项目概览、资料文件夹与主题、甘特任务与里程碑、评审记录、日报周报、关联待办
+
+### 📚 资料库、知识库与待办
+
+- **资料库**：标准编号自动识别（`GBT 8567-2006`、`GB_T 25000.51-2016` → `GB/T …`）、类型自动归类，可自定义类型
+- **资料库互存**：导图右键「存入资料库」复制存档到 `library/`（同来源自动复用）；资料详情「引用到项目」加入项目「资料库引用」主题
+- **知识库**：会议纪要、发布检查清单、排障复盘、踩过的坑等模板；Markdown 渲染、历史版本（30 个）与恢复
 - **待办**：截止日期、关联项目、分组列表、月历（点某天筛选）
-- **日报周报（绑定项目）**：每个项目有独立视图（顶栏「导图 / 日报周报」切换 + 信息面板卡片），今日完成 / 计划 / 问题与风险三段式，一行一条；「从待办带入」自动整理周期内完成与到期的待办；支持按署名多人各写一份、一键复制纯文本、⌘S 保存
-- **头脑风暴**：无限画布，便签（临时记录）、思维导图节点（Tab 加子节点、自动整理）、自由画笔 / 橡皮、右侧速记面板；无限撤销 / 重做，自动保存到本机
-- **甘特图**：按项目排期，任务条拖动改期、拖两端改工期，里程碑菱形标记，日 / 周 / 月三种时间粒度，支持「从待办导入」；今日线与周末 / 月份刻度对照
-- **评审记录（绑定项目）**：评审日期、类型（需求 / 设计 / 测试 / 发布 / 复盘）、结论（通过 / 有条件通过 / 不通过 / 待定）、主持人、参与人、评审对象、意见与问题、跟进事项；项目信息面板显示数量与最近一条
-- **项目台账导出**：工作区顶栏「导出台账」导出 Markdown，包含项目概览、资料文件夹与主题明细、甘特排期与里程碑、评审记录、日报周报和关联待办
-- **Git 仓库状态**：项目文件夹在 Git 仓库内时，信息面板显示分支、工作区状态（已暂存 / 已修改 / 未跟踪）、领先 / 落后远端、remote 链接与最近 5 条提交
-- **自动刷新**：后台每 4 秒对比项目文件夹指纹（新增 / 修改 / 删除文件），变化时静默重扫当前项目导图并刷新预览，提示「检测到文件夹有更新，已自动刷新导图」
-- **资料库互存**：导图右键「存入资料库」复制一份存入资料库（同一来源自动复用，自动识别类型与标准编号）；资料详情「引用到项目」把资料作为引用加入项目的「资料库引用」主题
-- **设置**：跟随系统 / 浅色 / 深色主题、7 种系统强调色、本地数据与项目资料目录信息
-- 界面图标使用开源图标库 Lucide（ISC License）；全部数据保存在本机 SQLite（`%APPDATA%\com.orderly.desktop\orderly.db`），不联网也能用（在线底图除外）
-- Windows 安装包（MSI）为**简体中文**安装界面与语言标识（`zh-CN`）
+- 全站图标采用开源线性图标库 [Lucide](https://lucide.dev)（ISC License）；设置支持跟随系统 / 浅色 / 深色主题与 7 种强调色
 
-## 开发
+## 界面截图
 
-需要：Rust（stable，MSVC 工具链）、Node.js 20+、VS Build Tools（C++ 工作负载）、WebView2 Runtime。
+| | |
+| :---: | :---: |
+| ![首页](docs/screenshots/home.png)<br/>**首页** · 项目一览与进度 | ![头脑风暴](docs/screenshots/brainstorm.png)<br/>**头脑风暴** · 便签、导图与画笔 |
+| ![甘特图](docs/screenshots/gantt.png)<br/>**甘特图** · 拖动排期与里程碑 | ![评审记录](docs/screenshots/reviews.png)<br/>**评审记录** · 结论与跟进事项 |
+| ![资料库](docs/screenshots/library.png)<br/>**资料库** · 自动识别标准与类型 | ![思维导图](docs/screenshots/mindmap.png)<br/>**项目导图** · 版本组、主题与预览 |
+
+## 下载与安装
+
+前往 **[GitHub Releases](https://github.com/0x6e08715/Orderly/releases/latest)** 下载最新版本（当前 `v0.9.0`）：
+
+| 文件 | 说明 |
+| --- | --- |
+| `Orderly_x.x.x_x64_zh-CN.msi` | Windows x64 安装包，简体中文安装向导 |
+| `Orderly_x.x.x_x64_portable.zip` | 免安装便携版，解压后直接运行 `orderly.exe` |
+
+**系统要求**：Windows 10 / 11 x64（依赖 WebView2 Runtime，Windows 11 自带）
+
+> [!NOTE]
+> 安装包未做代码签名，若 Windows SmartScreen 提示未知发布者，请选择「更多信息 → 仍要运行」。覆盖安装即可升级，原有数据与项目文件夹保留。
+
+## 快捷键
+
+| 快捷键 | 作用 |
+| --- | --- |
+| `Ctrl + N` | 新建项目 |
+| `Ctrl + K` | 搜索（当前模块） |
+| `Ctrl + R` | 刷新 / 重新扫描项目 |
+| `Ctrl + 1 … 6` | 切换模块：项目 / 头脑风暴 / 甘特图 / 待办 / 知识库 / 资料库 |
+| `Ctrl + ,` | 打开设置 |
+| `Ctrl + S` | 保存当前知识库页面 / 评审记录 / 日报周报 / 头脑风暴画布 |
+| `Ctrl + Z` / `Ctrl + Shift + Z` | 头脑风暴画布撤销 / 重做（`Ctrl + Y` 亦可） |
+
+**头脑风暴画布工具**：`V` 选择 · `H` 平移 · `N` 便签 · `M` 导图节点 · `P` 画笔 · `E` 橡皮 · `Space` 临时平移 · `Tab` 加子节点 · `Delete` 删除节点 · `Ctrl + 滚轮` 缩放。
+
+## 开发与构建
+
+**环境要求**：Rust（stable，MSVC 工具链）、Node.js 20+、VS Build Tools（C++ 工作负载）、WebView2 Runtime。
 
 ```bash
 npm install
 npm run tauri dev      # 开发运行
-npm run tauri build    # 打包（当前 bundle 目标为 MSI）
+npm run tauri build    # 打包（Windows MSI 安装包，简体中文界面）
 ```
 
-## 目录
+**测试**：
 
+```bash
+npm run build                                              # TypeScript 检查 + Vite 构建
+cargo test --manifest-path src-tauri/Cargo.toml            # Rust 单元测试（17 项）
 ```
-src/                    前端（React + TypeScript + Zustand）
+
+**演示数据 / 辅助脚本**（只清理演示数据，不动其它项目）：
+
+```bash
+cargo run --manifest-path src-tauri/Cargo.toml --example seed_demo -- \
+  "$env:APPDATA\com.orderly.desktop\orderly.db" "D:\demo\订单中心 v2.0 重构" "D:\demo\资料示例-软件"
+cargo run --manifest-path src-tauri/Cargo.toml --example scan_demo -- "$env:APPDATA\com.orderly.desktop\orderly.db"
+```
+
+打包产物位于：
+
+- `src-tauri\target\release\orderly.exe`
+- `src-tauri\target\release\bundle\msi\Orderly_<版本>_x64_zh-CN.msi`
+
+## 技术栈
+
+| 层 | 技术 |
+| --- | --- |
+| 桌面壳 | Tauri 2（Rust）+ Windows WebView2 |
+| 后端 | Rust、rusqlite（SQLite，WAL + 外键级联）、uuid、chrono、regex、walkdir、zip / quick-xml / calamine / encoding_rs（docx、xlsx 与 GBK 文本预览） |
+| 前端 | React 19、TypeScript 5、Vite 7、Zustand 5、lucide-react |
+| 样式 | 原生 CSS 设计令牌，Apple HIG 风格（浅 / 深色、强调色、减弱动态效果与高对比度适配） |
+| 打包 | MSI（WiX，`zh-CN` 简体中文语言文件）；预留 NSIS `SimpChinese` |
+
+## 目录结构
+
+<details>
+<summary>展开查看</summary>
+
+```text
+src/                        前端（React + TypeScript + Zustand）
   components/
     Sidebar / Home / ProjectModal / Workspace / MindMap / PreviewPanel / PreviewContent
-    SettingsModal      设置弹窗（主题 / 强调色 / 底图 / 数据信息）
-    Library            资料库
-    Knowledge          知识库
-    Todos              待办（含月历）
-    ReportsView        日报周报（绑定项目：列表 / 编辑器 / 从待办带入 / 复制文本）
-    Brainstorm         头脑风暴（无限画布：便签 / 导图节点 / 画笔 / 速记 / 撤销重做 / 自动保存）
-    Gantt / GanttView  甘特图（项目列表 + 时间轴：任务条拖动 / 改工期 / 里程碑 / 任务弹窗）
-    ReviewsView        评审记录（绑定项目：列表 / 编辑器 / 结论与跟进事项）
+    Brainstorm              头脑风暴（便签 / 导图节点 / 画笔 / 速记 / 撤销重做 / 自动保存）
+    Gantt / GanttView       甘特图（项目列表 + 时间轴：拖动改期 / 里程碑 / 任务弹窗）
+    ReviewsView             评审记录（列表 / 编辑器 / 结论与跟进事项）
+    ReportsView             日报周报（列表 / 编辑器 / 从待办带入 / 复制文本）
+    Library                 资料库（类型 / 识别 / 引用到项目）
+    Knowledge               知识库（模板 / Markdown / 历史版本）
+    Todos                   待办（分组列表 / 月历）
+    SettingsModal           设置（主题 / 强调色 / 数据位置）
   lib/
-    theme.ts           主题设置存取与应用
-    industries.ts      软件项目类型模板（阶段 / 字段叫法 / 状态）
-    reportDate.ts      日报周报的日期 / 周范围 / 文本格式工具
-    ganttDate.ts       甘特图日期工具（UTC 日序号换算 / 月份刻度 / 周刻度）
-    brainstorm.ts      头脑风暴画布数据模型（容错解析 / 模板 / 自动整理布局）
-    markdown.ts        零依赖 Markdown 渲染器
-    layout.ts          导图布局算法
-    format.ts          格式化工具
-  api.ts               Tauri invoke 封装
-  store.ts             全局状态（模块、项目、设置、导图）
-src-tauri/             Rust 后端
-  src/db.rs            SQLite 表结构、迁移与项目 CRUD
-  src/modules.rs       资料库 / 知识库 / 待办 / 日报周报 / 头脑风暴画布 / 甘特图任务 / 评审记录 / 项目台账 / 资料库互存 数据逻辑
-  src/explorer.rs      在系统文件管理器中定位 / 打开（Windows explorer.exe / macOS open / Linux xdg-open）
-  src/gitinfo.rs       只读读取项目文件夹对应 Git 仓库的分支 / 状态 / remote / 最近提交
-  src/watcher.rs       项目文件夹轮询监听（4 秒对比指纹），变化时推送 projects-changed 事件
-  src/scanner.rs       目录扫描、版本组识别、自然排序
-  src/preview.rs       文本 / docx / xlsx 解析预览
-  src/commands.rs      Tauri commands
-  wix/zh-CN.wxl        MSI 简体中文语言文件（Tauri 安装包文案）
-  icons/app-icon.svg    应用图标源文件（Lucide waypoints 图形）
-  examples/seed_demo.rs  重置并灌入软件项目演示数据（只清理演示数据，不动其它项目）
-  examples/scan_demo.rs  不开界面验证扫描、预览、主题读取
+    theme.ts                主题设置存取与应用
+    industries.ts           软件项目类型模板
+    reportDate.ts           日报周报日期与周范围工具
+    ganttDate.ts            甘特图日期工具（UTC 日序号 / 月周刻度）
+    brainstorm.ts           头脑风暴画布数据模型（容错解析 / 模板 / 自动布局）
+    markdown.ts             零依赖 Markdown 渲染器
+    layout.ts               导图布局算法
+    format.ts               格式化工具
+  api.ts                    Tauri invoke 封装
+  store.ts                  全局状态（模块 / 项目 / 设置 / 导图）
+src-tauri/                  Rust 后端
+  src/db.rs                 SQLite 表结构、迁移与项目 CRUD
+  src/modules.rs            资料库 / 知识库 / 待办 / 日报周报 / 画布 / 甘特图 / 评审 / 台账 / 互存
+  src/scanner.rs            目录扫描、版本组识别、自然排序
+  src/preview.rs            文本 / docx / xlsx 解析预览
+  src/gitinfo.rs            只读读取 Git 分支 / 状态 / remote / 最近提交
+  src/watcher.rs            项目文件夹轮询监听（4 秒对比指纹）
+  src/explorer.rs           在资源管理器中定位 / 打开
+  src/commands.rs           Tauri commands
+  wix/zh-CN.wxl             MSI 简体中文安装向导文案
+  icons/                    应用图标（SVG 源 + 全尺寸 ico / icns / png）
+  examples/                 seed_demo / scan_demo 辅助程序
+docs/
+  CHANGELOG.md              完整版本记录（0.1 → 0.9.0）
+  DELIVERY.md               交付清单与交付记录
+  screenshots/              README 截图
+scripts/make-app-icon.mjs   应用图标生成脚本
 ```
 
-## 已实现
+</details>
 
-### 0.1 — 项目与导图
-- [x] 项目 CRUD + 项目类型模板 + 文件夹关联（目录选择对话框）
-- [x] 文件夹 → 思维导图自动布局（平移 / 缩放 / 折叠 / 聚焦 / 适应画布）
-- [x] 版本组识别、定稿设置（持久化，默认取最新版本）、版本组展开看成员
-- [x] 主题创建 / 删除 / 归入文件（引用，右键菜单）
-- [x] 预览：图片、视频、音频、PDF（iframe）、文本（UTF-8 / GBK）、docx、xlsx
-- [x] 文件 / 文件夹备注、项目内搜索（空格分词、`!排除`、防抖）
-- [x] 用系统程序打开 / 在资源管理器中显示
+## 数据与隐私
 
-### 0.2 — 折叠展开、其余模块、设置与主题
-- [x] 导图「全部折叠 / 全部展开」（折叠后保留项目、关联文件夹与主题；一键展开含版本组成员）
-- [x] 资料库、知识库（Markdown + 历史版本）、待办（分组 + 月历）、项目地图（0.6 已移除）
-- [x] 设置弹窗与全站深色主题
+- 全部数据保存在本机，不联网也能用；软件不收集、不上传任何项目内容
+- **数据库**：`%APPDATA%\com.orderly.desktop\orderly.db`
+- **项目资料**：默认在安装目录 `projects\<项目名>`；安装目录不可写时退回 `%APPDATA%\com.orderly.desktop\projects`
+- **资料库存档**：「存入资料库」的副本位于 `%APPDATA%\com.orderly.desktop\library`
+- 扫描项目文件夹只读取目录结构；Git 状态只读调用本机 `git`；文件监听只读取文件元数据
 
-### 0.3 — 聚焦软件项目管理
-- [x] 项目类型模板改为软件方向：软件开发 / 产品迭代 / 版本发布 / 客户实施交付 / 运维与支持 / 个人资料整理 / 其他项目（`industries.ts`）
-- [x] 新增项目字段：代码仓库 / 项目链接（信息面板可点击在浏览器打开）、技术栈 / 标签（SQLite 自动迁移）
-- [x] 资料库默认类型改为软件方向并自动迁移旧默认名：标准规范 / 合同协议 / 文档模板 / 产品与技术文档 / 截图与原型 / 其他资料
-- [x] 标准编号识别支持软件/IT 标准（GB/T、GB/Z、SJ/T、ISO/IEC、IEEE、YD/T、JR/T、T/CCSA…），并兼容 Windows 文件名写法（`GBT 8567-2006`、`GB_T 25000.51-2016` → `GB/T …`）
-- [x] 资料归类规则面向软件资料：接口 / API / PRD / 需求 / 设计 / 架构 / 方案 / 手册 → 产品与技术文档；截图、原型图 → 截图与原型
-- [x] 知识库模板改为：会议纪要（需求评审）/ 发布检查清单 / 排障复盘 / 踩过的坑 / 空白页面
-- [x] 文案、占位示例、侧栏顺序（项目 · 待办 · 知识库 · 资料库）全面调整为软件项目语境
-- [x] 演示数据改为软件项目「订单中心 v2.0 重构」（需求规格 / 架构设计 / 测试验收 / 发布与运维）
+## 更新日志
 
-### 0.4 — 按 Apple HIG 审视并调整
-- [x] **设计令牌**：采用 Apple 语义色体系——浅色 `#f2f2f7` 分组背景 + 白色 cell，深色 `#000` + `#1c1c1e` cell / `#2c2c2e` 控件；系统字体栈（`-apple-system, SF Pro Text, PingFang SC, Segoe UI…`）；圆角 6 / 8 / 10 / 12；动效 0.12–0.18s
-- [x] **导航**：原来的 68px 深色图标轨改为 macOS 风格侧边栏（品牌区 + 「工作区」分组 + 图标+文字行 + 蓝色填充选中行），「设置…」放入侧栏列表，不再钉在底部；窗口变窄时自动折叠成仅图标
-- [x] **工具栏**：顶栏改为半透明毛玻璃材质（`backdrop-filter: blur(24px) saturate(1.4)`），高度 52px；保留扁平主按钮（去渐变）
-- [x] **对比度**：全部文本对全部通过 WCAG AA 4.5:1（浅/深色共 36 组计算，如次要文字 `#5e5e63` on `#f2f2f7` = 5.78:1；主按钮白字 on `#0071ec` = 4.59:1）；文件类型徽标改为 Apple 风格「浅色底 + 深色字」着色标签；状态与阶段不再仅用颜色区分
-- [x] **强调色**：7 种系统色（蓝 / 靛蓝 / 紫 / 粉 / 橙 / 绿 / 石墨），每种提供浅/深两套 `accent / fill / text`，保证任意强调色下按钮白字与着色文字都 ≥ 4.5:1
-- [x] **外观**：默认「跟随系统」（`prefers-color-scheme`），设置里保留浅色/深色覆盖；`prefers-reduced-motion`、`prefers-reduced-transparency`、`prefers-contrast: more` 均有响应
-- [x] **交互**：全部按钮/图标补齐 `:focus-visible` 键盘焦点环、按压态、悬停态；图标按钮 ≥ 20–28px（macOS 最小 20pt）；对话框加 `role="dialog" aria-modal`，项目表单支持 Esc 关闭；项目卡片可 Tab 聚焦、Enter/空格打开
-- [x] **玻璃材质克制使用**：仅用于浮在内容之上的功能层（顶栏、导图缩放条、提示胶囊），内容层（卡片、列表、侧栏面板）保持不透明表面
-- [x] **桌面菜单栏**：原生菜单 Orderly / 文件 / 显示 / 帮助，命令加速键 ⌘N 新建项目、⌘R 刷新、⌘Q 退出、⌘1–5 切换模块、⌘K 搜索，外观子菜单可切换浅色/深色/跟随系统；网页内保留快捷键回退
-- [x] 菜单栏与快捷键实测：菜单项触发「待办」切换、「新建项目」弹窗（跨模块）、「搜索」聚焦搜索框
+- 完整版本记录见 **[docs/CHANGELOG.md](docs/CHANGELOG.md)**
+- 交付清单与交付记录见 **[docs/DELIVERY.md](docs/DELIVERY.md)**
+- 各版本下载见 **[GitHub Releases](https://github.com/0x6e08715/Orderly/releases)**
 
-### 0.5 — 日报周报（绑定每个项目）
-- [x] 数据表 `reports`（project_id 外键级联删除；`project_id + kind + report_date + author` 唯一），按项目绑定；周报日期统一归一到周一
-- [x] 项目顶栏新增「导图 / 日报周报」分段切换；项目信息面板新增「日报周报」卡片，显示今日日报 / 本周周报的「已写 / 未写」并一键打开或新建
-- [x] 三段式内容：今日完成（周报为「本周完成」）/ 明日计划（周报为「下周计划」）/ 问题与风险，一行一条；署名可改（记住上次署名，默认取项目负责人）
-- [x] **从待办带入**：按周期汇总项目待办——期间勾选完成的进入「完成」，已到期 / 次日（下周）前到期的未完成待办进入「计划」，自动去重并可重复点击
-- [x] 列表按「本周 / 上周 / 更早」分组，支持 全部 / 日报 / 周报 筛选；未保存切换有确认提示
-- [x] 一键复制纯文本（含项目、周期、署名与三段要点），可直接粘贴到聊天窗口或邮件；⌘S / Ctrl+S 保存；两步确认删除
-- [x] 演示项目预置 3 份汇报（昨日日报、本周周报、上周周报），首次运行即可看到完整效果
-
-### 0.6 — 移除地图；项目资料默认放在安装目录下
-- [x] **移除「地图」功能**：侧栏入口、页面（MapView）、Rust 命令与数据逻辑、原生菜单项与 ⌘5 快捷键、设置的「地图底图」分组、样式与 `basemap` 设置项、`MapFeature` 模型全部删除
-- [x] **项目资料默认位置**：新建项目不手动选文件夹时，自动在**安装目录**下的 `projects/<项目名>/` 创建文件夹并绑定为项目文件夹（重名自动加 `-2`、`-3`…，名称中的非法字符替换为 `_`）；项目创建后即可直接往里放资料、导图自动生成
-- [x] 若安装目录不可写（例如装在 `Program Files` 且未提权），自动退回 `%APPDATA%\com.orderly.desktop\projects`；设置里可看到实际路径
-- [x] 设置 › 数据与存储 新增「项目资料」（实际路径，可一键打开）与「安装目录」两行；新建项目表单在未选文件夹时给出默认位置提示
-- [x] 演示项目资料夹迁移到安装目录 `projects/订单中心 v2.0 重构`（由 `seed_demo` 注入）
-
-### 0.7 — 品牌名、开源图标与动效
-- [x] 软件名称统一为 **Orderly**（窗口标题 / 页面标题仅 `Orderly`，不再带「· 项目导图」等附加文字）
-- [x] 界面图标全部换成开源图标库 **Lucide**（ISC License，`lucide-react`）：侧栏（FolderKanban / ListTodo / BookOpen / Library / Settings / Waypoints）、搜索、刷新、返回、关闭、添加、删除、复制、保存、勾选、日历翻页、上下文菜单、空状态插图、脑图折叠按钮等，统一线性风格与描边粗细
-- [x] 新应用图标：蓝色渐变圆角方块 + Lucide `waypoints` 节点连线图形，源码在 `src-tauri/icons/app-icon.svg`，由 `scripts/make-app-icon.mjs`（sharp 渲染）生成并 `tauri icon` 输出全尺寸 ico / icns / png
-- [x] 动效重做：统一缓动 `--ease: cubic-bezier(0.32, 0.72, 0, 1)`；弹窗/设置 0.36s 缩放淡入（`modalIn`）、右键菜单/搜索下拉/历史版本 0.2s 弹出（`popOver`）、预览与详情面板 0.34s 侧滑淡入（`sheetIn`）、提示条 0.36s 上浮（`toastIn`）、页面切换 0.34s 淡入上移（`pageIn`）；按钮/卡片/侧栏/分段控件过渡统一为 0.16–0.3s 的平滑缓动，保留按压缩放与 `prefers-reduced-motion` 支持
-
-### 0.7.1 — 修复「在资源管理器中显示」异常
-- [x] 原因：原先调用 `tauri-plugin-opener` 的 `reveal_item_in_dir`，它在 tokio 阻塞线程池里调用 `SHOpenFolderAndSelectItems`——资源管理器窗口经常不置前（看起来像没反应）、窗口/标签行为不稳定；路径失效时返回英文 `path doesn't exist`
-- [x] 新增自实现的 `src-tauri/src/explorer.rs` 与命令 `reveal_in_explorer` / `open_in_explorer`：Windows 直接 `explorer.exe /select,"<绝对路径>"`（文件与文件夹都选中，由资源管理器自己激活窗口），打开目录用 `explorer.exe "<目录>"`；macOS 用 `open -R` / `open`；Linux 用 `xdg-open`
-- [x] 路径已不存在时自动退回到最近的已存在上级目录打开，并给出中文提示（如「原位置已不存在（可能已被移动或删除），已改为打开上级文件夹：…」），不再显示英文错误
-- [x] 右键菜单「在资源管理器中显示」、预览面板「在文件夹中显示」、资料库「在文件夹中显示」→ 定位并选中；项目信息面板「关联文件夹」、设置「打开」→ 直接打开目录内容
-- [x] 调用点全部改为 `api.revealInExplorer` / `api.openInExplorer`，不再依赖插件的 reveal 实现（`@tauri-apps/plugin-opener` 仅保留打开文件/链接）
-
-### 0.8 — 中文安装包、头脑风暴画布、甘特图
-- [x] **安装包中文化**：`bundle.windows.wix.language` 设为 `zh-CN` 并指向自定义 `src-tauri/wix/zh-CN.wxl`（WiX 简体中文欢迎 / 目标文件夹 / 进度 / 完成对话框，结束页「安装完成后运行 Orderly」等 Tauri 文案也改为中文），MSI 文件名变为 `Orderly_0.8.0_x64_zh-CN.msi`，语言属性 `ProductLanguage = 2052`；同时预留 NSIS `SimpChinese`；软件名仍只叫 `Orderly`
-- [x] **头脑风暴板块**（侧栏入口 ⌘5）：每张画布独立保存，左侧画布列表（内容数 / 更新时间 / 两步确认删除），空白时的三个模板（空白画布 / 思维导图 / 便签墙）
-- [x] 无限画布交互：空白处拖动平移、滚轮平移、Ctrl+滚轮以指针为中心缩放、缩放条（− / 百分比重置 / + / 适应全部内容）；工具快捷键 V 选择、H 平移、N 便签、M 导图、P 画笔、E 橡皮、空格临时平移
-- [x] **便签 / 临时记录**：点击画布放置彩色便签，双击编辑（Esc / Ctrl+Enter 结束），可拖动、改色、删除；右侧「速记」面板可随手记纯文本（随画布保存，收起时有未读小圆点）
-- [x] **思维导图**：放置中心主题，选中节点后点「子节点」或按 Tab 展开，Enter 完成编辑，节点可自由拖动，连线为曲线并跟随节点颜色；「自动整理导图」按树形层级重新排布并居中显示
-- [x] **自由画图**：画笔（7 色 × 3 档粗细）按住拖动绘制平滑笔迹，橡皮点击 / 划过擦除；最多 60 步撤销 / 重做（Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y），Delete 删除选中节点（子节点自动上提）
-- [x] 自动保存：修改后 800ms 防抖写入 SQLite，顶栏显示「未保存… / 保存中… / 已保存 HH:MM / 保存失败（点击重试）」，⌘S 立即保存，切换画布或离开模块时自动落盘；画布内容 JSON 容错解析（脏数据 / 坏父子关系不会让画布崩溃）
-- [x] **甘特图板块**（侧栏入口 ⌘6）：左侧项目列表，右侧按项目显示时间轴；顶部统计（任务数 / 里程碑 / 已完成 / 整体进度）、日 / 周 / 月三种时间粒度、「今天」定位
-- [x] 时间轴：月份 + 周 / 日刻度表头（粘性表头 + 粘性任务列）、周末底纹、月份分隔线、今日线与「今天」标签；任务条显示进度填充与百分比，里程碑为菱形标记
-- [x] **拖动排期**：拖动任务条整体平移改期，拖左 / 右边缘调整开始 / 截止日期（按天吸附，松开即保存）；点击任务条或左侧任务打开编辑弹窗（名称 / 负责人 / 起止日期 / 进度 / 里程碑 / 两步确认删除）
-- [x] **从待办导入**：把属于当前项目、未完成且带截止日期的待办一键转成任务（开始日期取今天与截止日的较早者，自动跳过重复项）
-- [x] 数据表：`brainstorm_boards`、`gantt_tasks`（`project_id` 外键级联删除）；Rust 单元测试新增画布读写与计数、甘特日期归一化 / 里程碑 / 进度裁剪等 3 项，共 12 项通过
-
-### 0.8.1 — 设置入口固定在侧栏底部
-- [x] 侧栏「设置…」从工作区导航下方移到侧栏最底部（`.sb-foot { margin-top: auto }` + 顶部分隔线），窗口变窄折叠成图标栏时同样贴底显示
-
-### 0.9.0 — 评审记录、项目台账、资料库互存、自动刷新与 Git 集成
-- [x] **评审记录**（项目工作区第三个视图页签 `导图 / 评审记录 / 日报周报`）：数据表 `reviews`（`project_id` 外键级联删除）；左侧按评审日期倒序列出（类型 / 日期 / 标题 / 结论 / 主持人），右侧编辑器含评审日期、类型（需求 / 设计 / 测试 / 发布 / 复盘 / 其他）、结论（待定 / 通过 / 有条件通过 / 不通过）、主持人、参与人、评审对象 / 版本、意见与问题、跟进事项；新建即建草稿、⌘S 保存、未保存切换确认、两步确认删除、未保存小圆点；项目信息面板新增「评审记录」卡片显示条数与最近一条
-- [x] **项目台账导出**：工作区顶栏「导出台账」→ 系统保存对话框（默认 `<项目名>-项目台账-YYYYMMDD.md`）→ 后端汇总生成 Markdown：项目概览表、关联文件夹与文件数、主题明细、甘特任务明细与整体进度、评审记录全文、日报周报全文、关联待办清单
-- [x] **资料库互存**：
-  - 导图右键文件 / 版本组（取定稿）/ 主题引用 →「存入资料库」：复制到应用数据目录 `library/` 并登记为资料，自动识别类型与标准编号，备注「来自项目『…』」；同一来源再次点击自动复用已有存档（`library_items.source_path` 去重）
-  - 资料详情新增「引用到项目」下拉：选择项目后把资料作为引用加入该项目的「资料库引用」主题（不移动 / 复制原文件，重复引用自动去重）；工作区自动刷新主题，导图里立即可见
-- [x] **Git 仓库状态**：`gitinfo.rs` 只读调用本机 `git`（Windows 下 `CREATE_NO_WINDOW` 不弹黑框）：分支、领先 / 落后远端、已暂存 / 已修改 / 未跟踪计数、工作区是否干净、remote 网页链接（点击在浏览器打开）、最近 8 条提交（取前 5 条展示）；项目文件夹本身不是仓库时会检查一层子目录；非 Git 仓库不显示卡片
-- [x] **文件变化自动刷新**：`watcher.rs` 后台线程每 4 秒对比每个项目关联文件夹的指纹（路径 + 大小 + 修改时间，跳过 `.git / node_modules / target`，单目录最多 4000 项），变化时向前端发送 `projects-changed`；当前打开的项目静默重扫（不显示全屏扫描遮罩）、刷新预览缓存（含内容被修改的文件）并提示「检测到文件夹有更新，已自动刷新导图」；选中的文件被删除时自动清空预览
-- [x] 新增 Rust 单元测试：评审记录 CRUD / 排序 / 校验 / 级联删除、资料库存档与去重 / 引用到项目与主题去重 / 目录拒绝、台账 Markdown 各章节、Git remote 归一化与状态数字解析，共 17 项通过；Windows x64 release 实测 17 项通过
-- [x] 交付资料：`docs/DELIVERY.md`（交付清单 / 去修改痕迹检查 / 交付记录）
+| 版本 | 主要内容 |
+| --- | --- |
+| **v0.9.0** | 评审记录、项目台账导出、资料库互存、文件夹自动刷新、Git 仓库状态 |
+| v0.8.1 | 设置入口固定在侧栏底部 |
+| v0.8.0 | 中文安装包、头脑风暴画布、甘特图 |
+| v0.7.1 | 修复「在资源管理器中显示」 |
+| v0.7.0 | 品牌名统一为 Orderly、Lucide 开源图标、动效重做 |
+| v0.6.0 | 移除地图；项目资料默认放在安装目录 `projects/` |
+| v0.5.0 | 日报周报（绑定项目） |
+| v0.4.0 | 按 Apple HIG 调整视觉与交互 |
+| v0.3.0 | 聚焦软件项目管理 |
+| v0.1 – 0.2 | 项目、导图、资料库、知识库、待办基础功能 |
 
 ## 后续
 
 - [ ] 局域网快传、MCP 智能体
-- [ ] 项目内文件与资料库互存的双向同步（自动感知来源文件更新）
+- [ ] 资料库存档与来源文件的双向同步
 
-## 测试与开发辅助
+## 致谢
 
-```bash
-cargo test --manifest-path src-tauri/Cargo.toml   # 单元测试：版本识别 / 自然排序 / 扫描成组 / 标准编号提取 / 画布与甘特图数据 / 资源管理器路径
-# 重置演示数据并灌入软件项目演示（只清理演示数据，不动其它项目）
-cargo run --manifest-path src-tauri/Cargo.toml --example seed_demo -- \
-  "$env:APPDATA\com.orderly.desktop\orderly.db" "D:\demo\订单中心 v2.0 重构" "D:\demo\资料示例-软件"
-# 不开界面验证扫描、预览、主题读取
-cargo run --manifest-path src-tauri/Cargo.toml --example scan_demo -- "$env:APPDATA\com.orderly.desktop\orderly.db"
-```
+- [Tauri](https://tauri.app) · [Rust](https://www.rust-lang.org) · [React](https://react.dev) · [Vite](https://vite.dev) · [Zustand](https://zustand.docs.pmnd.rs)
+- 图标：[Lucide](https://lucide.dev)（ISC License）
