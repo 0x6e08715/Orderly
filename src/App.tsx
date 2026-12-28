@@ -40,9 +40,13 @@ export default function App() {
     return () => mq.removeEventListener('change', onChange);
   }, [settings]);
 
-  // native menu bar events (see src-tauri/src/lib.rs)
+  // native menu bar events (see src-tauri/src/lib.rs) + 项目文件夹变化自动刷新
   useEffect(() => {
     let unlisten: (() => void) | undefined;
+    let unlistenWatch: (() => void) | undefined;
+    let cancelled = false;
+    let pendingIds = new Set<string>();
+    let watchTimer: ReturnType<typeof setTimeout> | null = null;
     listen<string>('app-menu', (event) => {
       const id = event.payload;
       const st = useStore.getState();
@@ -87,13 +91,38 @@ export default function App() {
       }
     })
       .then((fn) => {
-        unlisten = fn;
+        if (cancelled) fn();
+        else unlisten = fn;
       })
       .catch(() => {
         /* not running inside Tauri (e.g. plain vite preview) */
       });
+    // 后端 watcher 每 4 秒对比项目文件夹指纹，变化时推送变化的项目 id；当前打开的项目自动重新扫描
+    listen<string[]>('projects-changed', (event) => {
+      const st = useStore.getState();
+      if (!st.activeId || !event.payload.includes(st.activeId)) return;
+      pendingIds = new Set(event.payload);
+      if (watchTimer) clearTimeout(watchTimer);
+      watchTimer = setTimeout(() => {
+        const cur = useStore.getState();
+        if (!cur.activeId || !pendingIds.has(cur.activeId)) return;
+        void cur.rescan(true).then(() => {
+          cur.showToast('检测到文件夹有更新，已自动刷新导图');
+        });
+      }, 700);
+    })
+      .then((fn) => {
+        if (cancelled) fn();
+        else unlistenWatch = fn;
+      })
+      .catch(() => {
+        /* not running inside Tauri */
+      });
     return () => {
+      cancelled = true;
       unlisten?.();
+      unlistenWatch?.();
+      if (watchTimer) clearTimeout(watchTimer);
     };
   }, []);
 

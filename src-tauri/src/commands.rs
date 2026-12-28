@@ -465,6 +465,97 @@ pub fn gantt_delete(state: State<'_, AppState>, id: String) -> CmdResult<()> {
     modules::gantt_delete(&conn, &id).map_err(|e| e.to_string())
 }
 
+// ============================ 评审记录 ============================
+
+#[tauri::command]
+pub fn list_reviews(state: State<'_, AppState>, project_id: String) -> CmdResult<Vec<Review>> {
+    let conn = lock(&state)?;
+    modules::review_list(&conn, &project_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn save_review(state: State<'_, AppState>, input: ReviewInput) -> CmdResult<Review> {
+    let conn = lock(&state)?;
+    modules::review_save(&conn, &input)
+}
+
+#[tauri::command]
+pub fn delete_review(state: State<'_, AppState>, id: String) -> CmdResult<()> {
+    let conn = lock(&state)?;
+    modules::review_delete(&conn, &id).map_err(|e| e.to_string())
+}
+
+// ============================ 项目台账导出 ============================
+
+/// 生成项目台账 Markdown 并写入指定路径（UTF-8）。返回写入的路径。
+#[tauri::command]
+pub fn export_project_ledger(state: State<'_, AppState>, project_id: String, path: String) -> CmdResult<String> {
+    let md = {
+        let conn = lock(&state)?;
+        modules::project_ledger(&conn, &project_id)?
+    };
+    let p = PathBuf::from(&path);
+    if let Some(parent) = p.parent() {
+        if !parent.as_os_str().is_empty() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+    }
+    std::fs::write(&p, md.as_bytes()).map_err(|e| format!("写入台账文件失败：{}", e))?;
+    Ok(path)
+}
+
+// ============================ 资料库互存 ============================
+
+/// 把项目里的文件复制一份存入资料库（数据目录下的 library 文件夹），同一来源已存档则复用。
+#[tauri::command]
+pub fn store_file_to_library(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    path: String,
+    source_label: String,
+) -> CmdResult<LibraryStoreResult> {
+    let dest_dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("library");
+    let conn = lock(&state)?;
+    let (item_id, title, deduped) = modules::store_library_copy(&conn, &path, &dest_dir, &source_label)?;
+    let data = modules::library_data(&conn).map_err(|e| e.to_string())?;
+    let dest_path = data
+        .items
+        .iter()
+        .find(|i| i.id == item_id)
+        .map(|i| i.file_path.clone())
+        .unwrap_or_default();
+    Ok(LibraryStoreResult { data, item_id, title, dest_path, deduped })
+}
+
+/// 把资料作为引用加入项目的「资料库引用」主题（不移动 / 复制原文件）。
+#[tauri::command]
+pub fn link_library_to_project(
+    state: State<'_, AppState>,
+    item_id: String,
+    project_id: String,
+) -> CmdResult<LinkToProjectResult> {
+    let conn = lock(&state)?;
+    modules::link_library_item_to_project(&conn, &item_id, &project_id)
+}
+
+// ============================ Git 仓库状态 ============================
+
+#[tauri::command]
+pub fn get_git_info(state: State<'_, AppState>, project_id: String) -> CmdResult<GitInfo> {
+    let folders = {
+        let conn = lock(&state)?;
+        db::get_project(&conn, &project_id)
+            .map_err(|e| e.to_string())?
+            .map(|p| p.folders)
+            .unwrap_or_default()
+    };
+    Ok(crate::gitinfo::git_info(&folders))
+}
+
 // ============================ 在资源管理器中定位 / 打开 ============================
 
 /// 在系统文件管理器中选中文件 / 文件夹。返回空字符串表示正常；非空字符串为降级打开上级目录时的提示。

@@ -158,10 +158,28 @@ pub fn open(path: &std::path::Path) -> rusqlite::Result<Connection> {
             sort INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL
          );
-         CREATE INDEX IF NOT EXISTS idx_gantt_project ON gantt_tasks(project_id, start_date);",
+         CREATE INDEX IF NOT EXISTS idx_gantt_project ON gantt_tasks(project_id, start_date);
+         CREATE TABLE IF NOT EXISTS reviews (
+            id TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            title TEXT NOT NULL,
+            review_date TEXT NOT NULL,
+            kind TEXT NOT NULL DEFAULT '',
+            host TEXT NOT NULL DEFAULT '',
+            attendees TEXT NOT NULL DEFAULT '',
+            target TEXT NOT NULL DEFAULT '',
+            result TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            actions TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+         );
+         CREATE INDEX IF NOT EXISTS idx_reviews_project ON reviews(project_id, review_date DESC);",
     )?;
     ensure_column(&conn, "projects", "repo_url", "TEXT NOT NULL DEFAULT ''");
     ensure_column(&conn, "projects", "tech_stack", "TEXT NOT NULL DEFAULT ''");
+    // 资料库「存入资料库」的去重依据：来源文件路径（空字符串表示手动添加的普通资料）
+    ensure_column(&conn, "library_items", "source_path", "TEXT NOT NULL DEFAULT ''");
     seed_library_types(&conn);
     migrate_library_types(&conn);
     Ok(conn)

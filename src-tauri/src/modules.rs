@@ -6,7 +6,8 @@ use crate::preview;
 use chrono::{Datelike, Duration, NaiveDate};
 use regex::Regex;
 use rusqlite::{params, Connection, OptionalExtension};
-use std::path::Path;
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use uuid::Uuid;
 
@@ -303,6 +304,175 @@ pub fn delete_library_item(conn: &Connection, id: &str) -> Result<LibraryData, S
     conn.execute("DELETE FROM library_items WHERE id = ?1", params![id])
         .map_err(|e| e.to_string())?;
     library_data(conn).map_err(|e| e.to_string())
+}
+
+fn unique_dest_path(dir: &Path, file_name: &str) -> PathBuf {
+    let first = dir.join(file_name);
+    if !first.exists() {
+        return first;
+    }
+    let base = Path::new(file_name);
+    let stem = base.file_stem().and_then(|s| s.to_str()).unwrap_or(file_name);
+    let ext = base.extension().and_then(|e| e.to_str());
+    for i in 2..10_000 {
+        let name = match ext {
+            Some(e) => format!("{} ({}).{}", stem, i, e),
+            None => format!("{} ({})", stem, i),
+        };
+        let cand = dir.join(name);
+        if !cand.exists() {
+            return cand;
+        }
+    }
+    dir.join(format!("{}-{}.tmp", stem, Uuid::new_v4()))
+}
+
+/// 把项目里的文件复制一份到资料库存放目录并登记为资料。
+/// 同一来源文件已经存档过（且存档仍在）时直接复用，返回 deduped = true。
+/// 返回 (资料 id, 标题, 是否复用已有存档)。
+pub fn store_library_copy(
+    conn: &Connection,
+    src_path: &str,
+    dest_dir: &Path,
+    source_note: &str,
+) -> Result<(String, String, bool), String> {
+    let src = Path::new(src_path);
+    let meta = std::fs::metadata(src).map_err(|_| "来源文件不存在或无法读取".to_string())?;
+    if meta.is_dir() {
+        return Err("目前只支持把文件存入资料库（不支持整个文件夹）".into());
+    }
+    let file_name = src.file_name().and_then(|n| n.to_str()).unwrap_or("未命名").to_string();
+
+    // 已存档过同一来源 → 复用
+    if let Some((id, title, existing_path)) = conn
+        .query_row(
+            "SELECT id, title, file_path FROM library_items WHERE source_path = ?1 ORDER BY created_at DESC LIMIT 1",
+            params![src_path],
+            |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?)),
+        )
+        .optional()
+        .map_err(|e| e.to_string())?
+    {
+        if Path::new(&existing_path).exists() {
+            return Ok((id, title, true));
+        }
+    }
+
+    std::fs::create_dir_all(dest_dir).map_err(|e| format!("创建资料库存放目录失败：{}", e))?;
+    let dest = unique_dest_path(dest_dir, &file_name);
+    std::fs::copy(src, &dest).map_err(|e| format!("复制文件到资料库失败：{}", e))?;
+    let dest_str = dest.to_string_lossy().to_string();
+    let copied = std::fs::metadata(&dest).map_err(|e| e.to_string())?;
+
+    let title = src
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or(&file_name)
+        .to_string();
+    let ext = src
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|s| s.to_lowercase())
+        .unwrap_or_default();
+    let (type_id, code) = infer_types(conn, &file_name, &ext);
+    let status = if type_id == "std" { "现行".to_string() } else { String::new() };
+    let ts = db::now();
+    let mtime = copied.modified().ok().map(db::unix_mtime).unwrap_or(0);
+    let id = Uuid::new_v4().to_string();
+    conn.execute(
+        "INSERT INTO library_items (id, title, type_id, code, status, tags, note, file_path, is_dir, size, mtime, created_at, updated_at, source_path)
+         VALUES (?1,?2,?3,?4,?5,'',?6,?7,0,?8,?9,?10,?10,?11)",
+        params![
+            id,
+            title,
+            type_id,
+            code,
+            status,
+            source_note.trim(),
+            dest_str,
+            copied.len() as i64,
+            mtime,
+            ts,
+            src_path
+        ],
+    )
+    .map_err(|e| e.to_string())?;
+    Ok((id, title, false))
+}
+
+/// 资料库 → 项目：把资料作为「引用」加入项目的「资料库引用」主题（不移动原文件）。
+pub fn link_library_item_to_project(
+    conn: &Connection,
+    item_id: &str,
+    project_id: &str,
+) -> Result<LinkToProjectResult, String> {
+    let (title, file_path, is_dir): (String, String, bool) = conn
+        .query_row(
+            "SELECT title, file_path, is_dir FROM library_items WHERE id = ?1",
+            params![item_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get::<_, i64>(2)? != 0)),
+        )
+        .optional()
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| "资料不存在（可能已从资料库移除）".to_string())?;
+    let project_name: String = conn
+        .query_row("SELECT name FROM projects WHERE id = ?1", params![project_id], |r| r.get(0))
+        .optional()
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| "项目不存在".to_string())?;
+
+    let theme_name = "资料库引用";
+    let existing: Option<String> = conn
+        .query_row(
+            "SELECT id FROM themes WHERE project_id = ?1 AND name = ?2 ORDER BY sort LIMIT 1",
+            params![project_id, theme_name],
+            |r| r.get(0),
+        )
+        .optional()
+        .map_err(|e| e.to_string())?;
+    let (theme_id, created_theme) = match existing {
+        Some(id) => (id, false),
+        None => {
+            let id = Uuid::new_v4().to_string();
+            conn.execute(
+                "INSERT INTO themes (id, project_id, name, color, created_at, sort)
+                 VALUES (?1,?2,?3,?4,?5,(SELECT COALESCE(MAX(sort),0)+1 FROM themes WHERE project_id=?2))",
+                params![id, project_id, theme_name, "#30b0c7", db::now()],
+            )
+            .map_err(|e| e.to_string())?;
+            (id, true)
+        }
+    };
+
+    let dup: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM theme_items WHERE theme_id = ?1 AND path = ?2",
+            params![theme_id, file_path],
+            |r| r.get(0),
+        )
+        .unwrap_or(0);
+    let already = dup > 0;
+    if !already {
+        let name = Path::new(&file_path)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| title.clone());
+        let kind = if is_dir { "dir" } else { "file" };
+        conn.execute(
+            "INSERT INTO theme_items (id, theme_id, path, name, kind, created_at) VALUES (?1,?2,?3,?4,?5,?6)",
+            params![Uuid::new_v4().to_string(), theme_id, file_path, name, kind, db::now()],
+        )
+        .map_err(|e| e.to_string())?;
+    }
+
+    Ok(LinkToProjectResult {
+        theme_id,
+        theme_name: theme_name.to_string(),
+        created_theme,
+        already,
+        project_name,
+    })
 }
 
 // ============================ 知识库 ============================
@@ -906,6 +1076,337 @@ pub fn gantt_delete(conn: &Connection, id: &str) -> rusqlite::Result<()> {
     Ok(())
 }
 
+// ============================ 评审记录 ============================
+
+fn row_to_review(r: &rusqlite::Row<'_>) -> rusqlite::Result<Review> {
+    Ok(Review {
+        id: r.get(0)?,
+        project_id: r.get(1)?,
+        title: r.get(2)?,
+        review_date: r.get(3)?,
+        kind: r.get(4)?,
+        host: r.get(5)?,
+        attendees: r.get(6)?,
+        target: r.get(7)?,
+        result: r.get(8)?,
+        notes: r.get(9)?,
+        actions: r.get(10)?,
+        created_at: r.get(11)?,
+        updated_at: r.get(12)?,
+    })
+}
+
+pub fn review_list(conn: &Connection, project_id: &str) -> rusqlite::Result<Vec<Review>> {
+    let mut stmt = conn.prepare(
+        "SELECT id, project_id, title, review_date, kind, host, attendees, target, result, notes, actions, created_at, updated_at
+         FROM reviews WHERE project_id = ?1 ORDER BY review_date DESC, created_at DESC",
+    )?;
+    let rows = stmt.query_map(params![project_id], row_to_review)?;
+    Ok(rows.filter_map(|r| r.ok()).collect())
+}
+
+pub fn review_get(conn: &Connection, id: &str) -> rusqlite::Result<Option<Review>> {
+    conn.query_row(
+        "SELECT id, project_id, title, review_date, kind, host, attendees, target, result, notes, actions, created_at, updated_at
+         FROM reviews WHERE id = ?1",
+        params![id],
+        row_to_review,
+    )
+    .optional()
+}
+
+fn normalize_review_date(s: &str) -> Result<String, String> {
+    let t = s.trim();
+    if t.is_empty() {
+        return Ok(chrono::Local::now().format("%Y-%m-%d").to_string());
+    }
+    let d = NaiveDate::parse_from_str(t, "%Y-%m-%d").map_err(|_| "评审日期格式应为 YYYY-MM-DD".to_string())?;
+    Ok(d.format("%Y-%m-%d").to_string())
+}
+
+pub fn review_save(conn: &Connection, input: &ReviewInput) -> Result<Review, String> {
+    let title: String = input.title.trim().chars().take(120).collect();
+    if title.is_empty() {
+        return Err("评审标题不能为空".into());
+    }
+    let date = normalize_review_date(&input.review_date)?;
+    let exists: i64 = conn
+        .query_row("SELECT COUNT(*) FROM projects WHERE id = ?1", params![input.project_id], |r| r.get(0))
+        .unwrap_or(0);
+    if exists == 0 {
+        return Err("项目不存在".into());
+    }
+    let kind: String = input.kind.trim().chars().take(30).collect();
+    let result: String = input.result.trim().chars().take(30).collect();
+    let host = input.host.trim();
+    let attendees = input.attendees.trim();
+    let target = input.target.trim();
+    let notes = input.notes.trim();
+    let actions = input.actions.trim();
+    match input.id.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(id) => {
+            let n = conn
+                .execute(
+                    "UPDATE reviews SET title=?2, review_date=?3, kind=?4, host=?5, attendees=?6, target=?7, result=?8, notes=?9, actions=?10, updated_at=?11
+                     WHERE id=?1 AND project_id=?12",
+                    params![id, title, date, kind, host, attendees, target, result, notes, actions, db::now(), input.project_id],
+                )
+                .map_err(|e| e.to_string())?;
+            if n == 0 {
+                return Err("评审记录不存在".into());
+            }
+            review_get(conn, id).map_err(|e| e.to_string())?.ok_or_else(|| "评审记录不存在".into())
+        }
+        None => {
+            let id = Uuid::new_v4().to_string();
+            let ts = db::now();
+            conn.execute(
+                "INSERT INTO reviews (id, project_id, title, review_date, kind, host, attendees, target, result, notes, actions, created_at, updated_at)
+                 VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?12)",
+                params![id, input.project_id, title, date, kind, host, attendees, target, result, notes, actions, ts],
+            )
+            .map_err(|e| e.to_string())?;
+            review_get(conn, &id).map_err(|e| e.to_string())?.ok_or_else(|| "创建评审记录失败".into())
+        }
+    }
+}
+
+pub fn review_delete(conn: &Connection, id: &str) -> rusqlite::Result<()> {
+    conn.execute("DELETE FROM reviews WHERE id = ?1", params![id])?;
+    Ok(())
+}
+
+// ============================ 项目台账导出（Markdown） ============================
+
+fn md_cell(s: &str) -> String {
+    s.replace('|', "\\|").replace(['\r', '\n'], " ").trim().to_string()
+}
+
+fn md_or_dash(s: &str) -> String {
+    let t = md_cell(s);
+    if t.is_empty() {
+        "—".to_string()
+    } else {
+        t
+    }
+}
+
+pub fn project_ledger(conn: &Connection, project_id: &str) -> Result<String, String> {
+    let project = db::get_project(conn, project_id)
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| "项目不存在".to_string())?;
+    let themes = db::list_themes(conn, project_id).map_err(|e| e.to_string())?;
+    let gantt = gantt_list(conn, project_id).map_err(|e| e.to_string())?;
+    let reviews = review_list(conn, project_id).map_err(|e| e.to_string())?;
+    let reports = report_list(conn, project_id).map_err(|e| e.to_string())?;
+    let mut tstmt = conn
+        .prepare("SELECT title, owner, due_date, done, note FROM todos WHERE project_id = ?1 ORDER BY done, due_date, created_at")
+        .map_err(|e| e.to_string())?;
+    let todos: Vec<(String, String, String, bool, String)> = tstmt
+        .query_map(params![project_id], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, i64>(3)? != 0,
+                r.get::<_, String>(4)?,
+            ))
+        })
+        .map_err(|e| e.to_string())?
+        .filter_map(|r| r.ok())
+        .collect();
+
+    let mut file_count = 0usize;
+    for f in &project.folders {
+        let mut buf = Vec::new();
+        crate::scanner::walk_files(Path::new(f), &mut buf);
+        file_count += buf.len();
+    }
+
+    let now = chrono::Local::now().format("%Y-%m-%d %H:%M").to_string();
+    let mut md = String::new();
+    let _ = writeln!(md, "# 《{}》项目台账\n", project.name);
+    let _ = writeln!(md, "> 导出时间：{} · 由 Orderly 本机生成，数据来自本机 SQLite 与项目文件夹。\n", now);
+
+    // 一、项目概览
+    let _ = writeln!(md, "## 一、项目概览\n");
+    let _ = writeln!(md, "| 项目 | 内容 |");
+    let _ = writeln!(md, "| --- | --- |");
+    let _ = writeln!(md, "| 项目名称 | {} |", md_or_dash(&project.name));
+    let _ = writeln!(md, "| 项目编号 | {} |", md_or_dash(&project.code));
+    let _ = writeln!(md, "| 客户 / 委托方 | {} |", md_or_dash(&project.client));
+    let _ = writeln!(md, "| 负责人 | {} |", md_or_dash(&project.owner));
+    let _ = writeln!(md, "| 当前阶段 | {} |", md_or_dash(&project.stage));
+    let _ = writeln!(md, "| 状态 | {} |", md_or_dash(&project.status));
+    let _ = writeln!(md, "| 进度 | {}% |", project.progress.clamp(0, 100));
+    let _ = writeln!(
+        md,
+        "| 起止时间 | {} → {} |",
+        if project.start_date.trim().is_empty() { "—" } else { project.start_date.trim() },
+        if project.due_date.trim().is_empty() { "—" } else { project.due_date.trim() }
+    );
+    let _ = writeln!(md, "| 技术栈 / 标签 | {} |", md_or_dash(&project.tech_stack));
+    let _ = writeln!(md, "| 代码仓库 / 链接 | {} |", md_or_dash(&project.repo_url));
+    if project.description.trim().is_empty() {
+        let _ = writeln!(md, "\n**项目简介**：未填写\n");
+    } else {
+        let _ = writeln!(md, "\n**项目简介**\n\n{}\n", project.description.trim());
+    }
+
+    // 二、资料与主题
+    let _ = writeln!(md, "## 二、资料文件夹与主题\n");
+    if project.folders.is_empty() {
+        let _ = writeln!(md, "- 关联文件夹：暂无");
+    } else {
+        let _ = writeln!(md, "- 关联文件夹：{} 个，共扫描到 {} 个文件", project.folders.len(), file_count);
+        for f in &project.folders {
+            let _ = writeln!(md, "  - `{}`", f);
+        }
+    }
+    let _ = writeln!(md, "- 主题：{} 个\n", themes.len());
+    if !themes.is_empty() {
+        let _ = writeln!(md, "### 主题明细\n");
+        for t in &themes {
+            let _ = writeln!(md, "**{}**（{} 项）", t.name, t.items.len());
+            if t.items.is_empty() {
+                let _ = writeln!(md, "- _暂无归入的文件_");
+            } else {
+                for it in &t.items {
+                    let note = if it.note.trim().is_empty() {
+                        String::new()
+                    } else {
+                        format!(" — 备注：{}", it.note.trim().replace('\n', " "))
+                    };
+                    let _ = writeln!(md, "- {}（{}）{}", it.name, it.kind, note);
+                }
+            }
+            let _ = writeln!(md);
+        }
+    }
+
+    // 三、排期任务
+    let _ = writeln!(md, "## 三、排期任务（甘特图）\n");
+    if gantt.is_empty() {
+        let _ = writeln!(md, "暂无排期任务。\n");
+    } else {
+        let work: Vec<&GanttTask> = gantt.iter().filter(|t| !t.is_milestone).collect();
+        let milestones = gantt.iter().filter(|t| t.is_milestone).count();
+        let done = work.iter().filter(|t| t.progress >= 100).count();
+        let avg = if work.is_empty() {
+            0
+        } else {
+            work.iter().map(|t| t.progress).sum::<i64>() / work.len() as i64
+        };
+        let _ = writeln!(
+            md,
+            "- 共 {} 个任务（含 {} 个里程碑），已完成 {} 个，整体进度约 {}%\n",
+            gantt.len(),
+            milestones,
+            done,
+            avg
+        );
+        let _ = writeln!(md, "| 任务 | 类型 | 负责人 | 开始日期 | 截止日期 | 进度 |");
+        let _ = writeln!(md, "| --- | --- | --- | --- | --- | --- |");
+        for t in &gantt {
+            let pct = if t.is_milestone {
+                "—".to_string()
+            } else {
+                format!("{}%", t.progress.clamp(0, 100))
+            };
+            let _ = writeln!(
+                md,
+                "| {} | {} | {} | {} | {} | {} |",
+                md_or_dash(&t.title),
+                if t.is_milestone { "里程碑" } else { "任务" },
+                md_or_dash(&t.owner),
+                t.start_date,
+                t.end_date,
+                pct
+            );
+        }
+        let _ = writeln!(md);
+    }
+
+    // 四、评审记录
+    let _ = writeln!(md, "## 四、评审记录\n");
+    if reviews.is_empty() {
+        let _ = writeln!(md, "暂无评审记录。\n");
+    } else {
+        for (i, r) in reviews.iter().enumerate() {
+            let _ = writeln!(md, "### {}. {}\n", i + 1, r.title);
+            let _ = writeln!(
+                md,
+                "- 日期：{} ｜ 类型：{} ｜ 结论：{}",
+                if r.review_date.is_empty() { "—" } else { &r.review_date },
+                if r.kind.is_empty() { "—" } else { &r.kind },
+                if r.result.is_empty() { "待定" } else { &r.result }
+            );
+            let _ = writeln!(
+                md,
+                "- 主持：{} ｜ 参与人：{}",
+                if r.host.is_empty() { "—" } else { &r.host },
+                if r.attendees.is_empty() { "—" } else { &r.attendees }
+            );
+            if !r.target.is_empty() {
+                let _ = writeln!(md, "- 评审对象 / 版本：{}", r.target);
+            }
+            let _ = writeln!(md, "\n**意见与问题**\n");
+            let _ = writeln!(md, "{}\n", if r.notes.trim().is_empty() { "（无）" } else { r.notes.trim() });
+            let _ = writeln!(md, "**跟进事项**\n");
+            let _ = writeln!(md, "{}\n", if r.actions.trim().is_empty() { "（无）" } else { r.actions.trim() });
+        }
+    }
+
+    // 五、日报周报
+    let _ = writeln!(md, "## 五、日报周报\n");
+    if reports.is_empty() {
+        let _ = writeln!(md, "暂无日报周报。\n");
+    } else {
+        for r in &reports {
+            let kind = if r.kind == "weekly" { "周报" } else { "日报" };
+            let _ = writeln!(
+                md,
+                "### {} {}{}\n",
+                r.report_date,
+                kind,
+                if r.author.is_empty() { String::new() } else { format!(" · {}", r.author) }
+            );
+            let _ = writeln!(md, "**{}**\n", if r.kind == "weekly" { "本周完成" } else { "今日完成" });
+            let _ = writeln!(md, "{}\n", if r.done.trim().is_empty() { "（未填写）" } else { r.done.trim() });
+            let _ = writeln!(md, "**{}**\n", if r.kind == "weekly" { "下周计划" } else { "明日计划" });
+            let _ = writeln!(md, "{}\n", if r.plan.trim().is_empty() { "（未填写）" } else { r.plan.trim() });
+            let _ = writeln!(md, "**问题与风险**\n");
+            let _ = writeln!(md, "{}\n", if r.issues.trim().is_empty() { "（无）" } else { r.issues.trim() });
+        }
+    }
+
+    // 六、待办
+    let _ = writeln!(md, "## 六、待办（关联本项目）\n");
+    if todos.is_empty() {
+        let _ = writeln!(md, "暂无关联本项目的待办。");
+    } else {
+        for (title, owner, due, done, note) in &todos {
+            let mut extra: Vec<String> = Vec::new();
+            if !owner.trim().is_empty() {
+                extra.push(format!("负责人：{}", owner.trim()));
+            }
+            if !due.trim().is_empty() {
+                extra.push(format!("截止：{}", due.trim()));
+            }
+            if !note.trim().is_empty() {
+                extra.push(format!("备注：{}", note.trim().replace('\n', " ")));
+            }
+            let suffix = if extra.is_empty() {
+                String::new()
+            } else {
+                format!(" — {}", extra.join(" · "))
+            };
+            let _ = writeln!(md, "- [{}] {}{}", if *done { "x" } else { " " }, title, suffix);
+        }
+    }
+    Ok(md)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -982,6 +1483,179 @@ mod tests {
         assert_eq!(list.len(), 2);
         gantt_delete(&conn, &m.id).unwrap();
         assert_eq!(gantt_list(&conn, &p.id).unwrap().len(), 1);
+        drop(conn);
+        let _ = std::fs::remove_file(&path);
+    }
+
+    fn make_test_project(conn: &mut Connection, name: &str) -> Project {
+        db::create_project(
+            conn,
+            NewProject {
+                name: name.into(),
+                client: String::new(),
+                code: String::new(),
+                location: String::new(),
+                owner: String::new(),
+                industry: "software".into(),
+                stage: String::new(),
+                status: String::new(),
+                start_date: String::new(),
+                due_date: String::new(),
+                color: String::new(),
+                description: String::new(),
+                folders: vec![],
+                repo_url: String::new(),
+                tech_stack: String::new(),
+            },
+        )
+        .unwrap()
+    }
+
+    fn empty_review(project_id: &str, title: &str) -> ReviewInput {
+        ReviewInput {
+            id: None,
+            project_id: project_id.into(),
+            title: title.into(),
+            review_date: "2027-01-05".into(),
+            kind: "需求评审".into(),
+            host: String::new(),
+            attendees: String::new(),
+            target: String::new(),
+            result: "待定".into(),
+            notes: String::new(),
+            actions: String::new(),
+        }
+    }
+
+    #[test]
+    fn reviews_roundtrip() {
+        let path = std::env::temp_dir().join(format!("orderly_reviews_test_{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let mut conn = db::open(&path).unwrap();
+        let p = make_test_project(&mut conn, "评审测试");
+        let a = review_save(
+            &conn,
+            &ReviewInput {
+                host: "陈序".into(),
+                attendees: "张三、李四".into(),
+                target: "v2.0 需求规格".into(),
+                result: "有条件通过".into(),
+                notes: "补充异常流程".into(),
+                actions: "1/8 前更新文档".into(),
+                ..empty_review(&p.id, "需求评审")
+            },
+        )
+        .unwrap();
+        assert_eq!(a.review_date, "2027-01-05");
+        let b = review_save(&conn, &ReviewInput { review_date: "2027-02-01".into(), kind: "发布评审".into(), ..empty_review(&p.id, "发布评审") }).unwrap();
+        let list = review_list(&conn, &p.id).unwrap();
+        assert_eq!(list.len(), 2);
+        assert_eq!(list[0].id, b.id, "按评审日期倒序");
+        let updated = review_save(
+            &conn,
+            &ReviewInput { id: Some(a.id.clone()), title: "需求评审（修订）".into(), result: "通过".into(), ..empty_review(&p.id, "需求评审") },
+        )
+        .unwrap();
+        assert_eq!(updated.title, "需求评审（修订）");
+        assert_eq!(updated.result, "通过");
+        assert!(review_save(&conn, &empty_review(&p.id, "   ")).is_err());
+        assert!(review_save(&conn, &ReviewInput { review_date: "2027/01/05".into(), ..empty_review(&p.id, "日期格式") }).is_err());
+        // 空日期默认今天
+        let c = review_save(&conn, &ReviewInput { review_date: String::new(), ..empty_review(&p.id, "空日期") }).unwrap();
+        assert_eq!(c.review_date.len(), 10);
+        review_delete(&conn, &b.id).unwrap();
+        assert_eq!(review_list(&conn, &p.id).unwrap().len(), 2);
+        // 删除项目级联删除评审
+        db::delete_project(&conn, &p.id).unwrap();
+        assert!(review_list(&conn, &p.id).unwrap().is_empty());
+        drop(conn);
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn library_store_and_link() {
+        let dir = std::env::temp_dir().join(format!("orderly_lib_link_test_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        std::fs::create_dir_all(dir.join("lib")).unwrap();
+        let src = dir.join("src").join("接口规范.md");
+        std::fs::write(&src, "# 接口规范\n").unwrap();
+        let mut conn = db::open(&dir.join("t.db")).unwrap();
+        let p = make_test_project(&mut conn, "互存测试");
+        let src_str = src.to_string_lossy().to_string();
+        let (id, title, dedup) = store_library_copy(&conn, &src_str, &dir.join("lib"), "来自项目「互存测试」").unwrap();
+        assert!(!dedup);
+        assert_eq!(title, "接口规范");
+        assert!(dir.join("lib").join("接口规范.md").exists());
+        // 再次存入同一来源 → 复用已有存档
+        let (id2, _, dedup2) = store_library_copy(&conn, &src_str, &dir.join("lib"), "").unwrap();
+        assert!(dedup2);
+        assert_eq!(id, id2);
+        let data = library_data(&conn).unwrap();
+        assert_eq!(data.items.len(), 1);
+        assert_eq!(data.items[0].note, "来自项目「互存测试」");
+
+        // 引用到项目：新建「资料库引用」主题并加入该资料
+        let r = link_library_item_to_project(&conn, &id, &p.id).unwrap();
+        assert!(r.created_theme);
+        assert!(!r.already);
+        assert_eq!(r.theme_name, "资料库引用");
+        let themes = db::list_themes(&conn, &p.id).unwrap();
+        assert_eq!(themes.len(), 1);
+        assert_eq!(themes[0].items.len(), 1);
+        assert_eq!(themes[0].items[0].name, "接口规范.md");
+        // 再引用一次不重复添加
+        let r2 = link_library_item_to_project(&conn, &id, &p.id).unwrap();
+        assert!(!r2.created_theme);
+        assert!(r2.already);
+        assert_eq!(db::list_themes(&conn, &p.id).unwrap()[0].items.len(), 1);
+        // 目录不能存入资料库
+        assert!(store_library_copy(&conn, &dir.join("src").to_string_lossy(), &dir.join("lib"), "").is_err());
+        drop(conn);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn ledger_markdown_has_sections() {
+        let path = std::env::temp_dir().join(format!("orderly_ledger_test_{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let mut conn = db::open(&path).unwrap();
+        let p = make_test_project(&mut conn, "台账测试项目");
+        gantt_create(&conn, &p.id, "接口开发", "李工", "2027-01-04", "2027-01-20", 50, false).unwrap();
+        gantt_create(&conn, &p.id, "上线发布", "陈序", "2027-02-08", "2027-02-08", 0, true).unwrap();
+        review_save(
+            &conn,
+            &ReviewInput {
+                review_date: "2027-01-06".into(),
+                host: "陈序".into(),
+                result: "通过".into(),
+                notes: "压测评审通过，补充监控项".into(),
+                ..empty_review(&p.id, "压测评审")
+            },
+        )
+        .unwrap();
+        let rep = report_open(&conn, &p.id, "daily", "2027-01-07", "陈序").unwrap();
+        report_update(&conn, &rep.id, "陈序", "完成接口联调", "联调支付", "无").unwrap();
+        todo_create(&conn, "登录页面联调", "王工", "2027-01-10", &p.id, "测试待办").unwrap();
+        let md = project_ledger(&conn, &p.id).unwrap();
+        for kw in [
+            "项目台账",
+            "一、项目概览",
+            "二、资料文件夹与主题",
+            "三、排期任务",
+            "接口开发",
+            "里程碑",
+            "四、评审记录",
+            "压测评审",
+            "补充监控项",
+            "五、日报周报",
+            "完成接口联调",
+            "六、待办",
+            "登录页面联调",
+        ] {
+            assert!(md.contains(kw), "台账里应包含 `{kw}`，实际内容：\n{md}");
+        }
+        assert!(project_ledger(&conn, "no-such-project").is_err());
         drop(conn);
         let _ = std::fs::remove_file(&path);
     }

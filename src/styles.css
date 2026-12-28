@@ -6380,3 +6380,543 @@ textarea:focus-visible {
     display: none;
   }
 }
+
+/* ==========================================================================
+   0.9.0：评审记录 / Git 仓库卡片 / 资料库引用下拉
+   ========================================================================== */
+.rv-page {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+.rv-side {
+  width: 300px;
+  flex-shrink: 0;
+  background: var(--surface-2);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 12px 10px 10px;
+  gap: 9px;
+}
+.rv-new {
+  width: 100%;
+  height: 34px;
+}
+.rv-side-tip {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  padding: 0 6px;
+}
+.rv-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+.rv-list-empty {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  padding: 16px 8px;
+  text-align: center;
+}
+.rv-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  padding: 9px 10px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--ink);
+  transition: background 0.16s var(--ease), color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+.rv-item:hover {
+  background: var(--hover-bg);
+}
+.rv-item.active {
+  background: var(--accent-fill);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+.rv-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rv-kind {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.rv-item.active .rv-kind {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.rv-item-date {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.rv-item.active .rv-item-date {
+  color: rgba(255, 255, 255, 0.84);
+}
+.rv-item-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  word-break: break-word;
+}
+.rv-item-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+.rv-item.active .rv-item-sub {
+  color: rgba(255, 255, 255, 0.86);
+}
+.rv-item-host {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rv-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+.rv-chip.ok {
+  background: var(--ok-soft);
+  color: var(--ok-ink);
+}
+.rv-chip.warn {
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+}
+.rv-chip.bad {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+}
+.rv-item.active .rv-chip {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+.rv-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rv-loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.rv-welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 36px 44px;
+  overflow-y: auto;
+}
+.rv-welcome h2 {
+  margin: 16px 0 6px;
+  font-size: 20px;
+  letter-spacing: -0.015em;
+}
+.rv-welcome p {
+  margin: 0 0 18px;
+  max-width: 460px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.rv-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-2);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.rv-toolbar-ico {
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+.rv-title-input {
+  flex: 1;
+  min-width: 180px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  padding: 0 8px;
+  outline: none;
+  transition: background 0.16s var(--ease), border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+.rv-title-input:hover {
+  background: var(--hover-bg);
+}
+.rv-title-input:focus {
+  background: var(--input-bg);
+  border-color: var(--input-focus);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.rv-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rv-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.rv-span-2 {
+  grid-column: span 2;
+}
+.rv-block {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  gap: 6px;
+}
+.rv-block textarea {
+  min-height: 112px;
+  font-size: 13px;
+  line-height: 1.65;
+  resize: vertical;
+}
+.rv-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: 11.5px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.rv-status .dirty {
+  color: var(--warn-ink);
+  font-weight: 600;
+}
+.rv-mini-latest {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 8px 2px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.45;
+  min-width: 0;
+}
+.rv-mini-latest b {
+  color: var(--ink-2);
+  font-weight: 500;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Git 仓库卡片（项目信息面板） */
+.git-card .sc-head {
+  margin-bottom: 6px;
+}
+.git-branch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.git-branch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.git-branch svg {
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+.git-branch b {
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.git-state {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.git-state.clean {
+  background: var(--ok-soft);
+  color: var(--ok-ink);
+}
+.git-state.dirty {
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+}
+.git-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.git-chip {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.git-chip.staged {
+  background: var(--ok-soft);
+  color: var(--ok-ink);
+}
+.git-chip.changed {
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+}
+.git-chip.untracked {
+  background: var(--info-soft);
+  color: var(--accent-text);
+}
+.git-sync {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.git-remote {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--accent-text);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 2px 5px;
+  margin: 0 0 4px -5px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+.git-remote:hover {
+  background: var(--accent-soft);
+}
+.git-remote span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.git-commits {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.git-commit {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  min-width: 0;
+}
+.git-commit code {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.git-subject {
+  font-size: 12px;
+  color: var(--ink);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+.git-commit small {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.git-root {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-2);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 资料库「引用到项目」下拉 */
+.lib-link-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.lib-link-wrap .btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.lib-link-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 60;
+  width: 252px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  box-shadow: var(--shadow-lg);
+  padding: 6px;
+  animation: popOver 0.18s var(--ease);
+  transform-origin: top left;
+}
+.lib-link-pop-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 4px 8px 5px;
+}
+.lib-link-empty {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 6px 8px 8px;
+  line-height: 1.5;
+}
+.lib-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  padding: 7px 8px;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s var(--ease);
+}
+.lib-link-row:hover:not(:disabled) {
+  background: var(--hover-bg);
+}
+.lib-link-row:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.lib-link-row i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.lib-link-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lib-link-pop-tip {
+  margin-top: 4px;
+  padding: 6px 8px 3px;
+  border-top: 1px solid var(--line-2);
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 1180px) {
+  .rv-side {
+    width: 256px;
+  }
+  .rv-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rv-body {
+    padding: 12px 14px 16px;
+  }
+  .rv-toolbar {
+    padding: 8px 12px;
+  }
+  .rv-status {
+    padding: 7px 14px;
+  }
+}

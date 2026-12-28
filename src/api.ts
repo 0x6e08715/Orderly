@@ -241,6 +241,79 @@ export interface GanttTask {
   createdAt: string;
 }
 
+export interface Review {
+  id: string;
+  projectId: string;
+  title: string;
+  /** YYYY-MM-DD */
+  reviewDate: string;
+  kind: string;
+  host: string;
+  attendees: string;
+  target: string;
+  /** 待定 / 通过 / 有条件通过 / 不通过 */
+  result: string;
+  /** 意见与问题 */
+  notes: string;
+  /** 跟进事项 */
+  actions: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReviewInput {
+  id: string | null;
+  projectId: string;
+  title: string;
+  reviewDate: string;
+  kind: string;
+  host: string;
+  attendees: string;
+  target: string;
+  result: string;
+  notes: string;
+  actions: string;
+}
+
+export interface LibraryStoreResult {
+  data: LibraryData;
+  itemId: string;
+  title: string;
+  destPath: string;
+  /** true 表示这份来源文件之前已经存过，直接复用已有存档 */
+  deduped: boolean;
+}
+
+export interface LinkToProjectResult {
+  themeId: string;
+  themeName: string;
+  createdTheme: boolean;
+  already: boolean;
+  projectName: string;
+}
+
+export interface GitCommit {
+  hash: string;
+  date: string;
+  author: string;
+  subject: string;
+}
+
+export interface GitInfo {
+  isRepo: boolean;
+  repoRoot: string;
+  folder: string;
+  branch: string;
+  remote: string;
+  remoteUrl: string;
+  ahead: number;
+  behind: number;
+  staged: number;
+  changed: number;
+  untracked: number;
+  commits: GitCommit[];
+}
+
 export interface AppInfo {
   dataDir: string;
   dbPath: string;
@@ -339,6 +412,24 @@ export const api = {
   ) => invoke<GanttTask>('gantt_create', { projectId, title, owner, startDate, endDate, progress, isMilestone }),
   ganttUpdate: (task: GanttTask) => invoke<GanttTask>('gantt_update', { task }),
   ganttDelete: (id: string) => invoke<void>('gantt_delete', { id }),
+
+  // 评审记录（按项目）
+  listReviews: (projectId: string) => invoke<Review[]>('list_reviews', { projectId }),
+  saveReview: (input: ReviewInput) => invoke<Review>('save_review', { input }),
+  deleteReview: (id: string) => invoke<void>('delete_review', { id }),
+
+  // 项目台账导出（Markdown）
+  exportProjectLedger: (projectId: string, path: string) =>
+    invoke<string>('export_project_ledger', { projectId, path }),
+
+  // 资料库互存
+  storeFileToLibrary: (path: string, sourceLabel: string) =>
+    invoke<LibraryStoreResult>('store_file_to_library', { path, sourceLabel }),
+  linkLibraryToProject: (itemId: string, projectId: string) =>
+    invoke<LinkToProjectResult>('link_library_to_project', { itemId, projectId }),
+
+  // Git 仓库状态与最近提交（只读）
+  getGitInfo: (projectId: string) => invoke<GitInfo>('get_git_info', { projectId }),
 
   // 在系统文件管理器中定位 / 打开（自实现，修复原生插件窗口不置前、错误提示不友好的问题）
   revealInExplorer: (path: string) => invoke<string>('reveal_in_explorer', { path }),

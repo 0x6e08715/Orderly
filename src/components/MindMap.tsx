@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Eye, Folder, FolderOpen, Minus, Plus, Waypoints } from 'lucide-react';
+import { BookmarkPlus, Check, Eye, Folder, FolderOpen, Minus, Plus, Waypoints } from 'lucide-react';
 import { api, type FsNode } from '../api';
 import { useStore } from '../store';
 import { buildMapLayout, type MapNode } from '../lib/layout';
@@ -250,6 +250,24 @@ export default function MindMap({ focusTarget, onEditProject }: Props) {
   const menuNode = menu?.node ?? null;
   const menuGroup = menuNode && menuNode.path ? findGroupOfPath(menuNode.path) : null;
   const menuCanTheme = menuNode && ['root', 'dir', 'file', 'group'].includes(menuNode.kind) && menuNode.path;
+  // 可存入资料库的文件：版本组取定稿文件，普通文件 / 主题引用取自身路径
+  const menuFileSource = menuNode
+    ? menuNode.kind === 'group'
+      ? menuGroup?.finalPath || menuNode.path
+      : menuNode.kind === 'file' || menuNode.kind === 'theme-item'
+        ? menuNode.path
+        : ''
+    : '';
+
+  const storeToLibrary = async (path: string) => {
+    try {
+      const label = `来自项目「${project?.name ?? '未命名项目'}」`;
+      const res = await api.storeFileToLibrary(path, label);
+      showToast(res.deduped ? `资料库里已有这份文件的存档：「${res.title}」` : `已存入资料库：「${res.title}」`);
+    } catch (e) {
+      showToast(`存入资料库失败：${String(e)}`);
+    }
+  };
 
   return (
     <div
@@ -438,6 +456,19 @@ export default function MindMap({ focusTarget, onEditProject }: Props) {
                 }}
               >
                 <FolderOpen size={15} strokeWidth={1.9} /> 在资源管理器中显示
+              </button>
+            ) : null}
+            {menuFileSource ? (
+              <button
+                className="ctx-item"
+                title="复制一份到资料库存档，并自动识别类型与标准编号"
+                onClick={() => {
+                  const src = menuFileSource;
+                  closeMenu();
+                  void storeToLibrary(src);
+                }}
+              >
+                <BookmarkPlus size={15} strokeWidth={1.9} /> 存入资料库
               </button>
             ) : null}
             {menuCanTheme ? (

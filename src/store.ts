@@ -124,8 +124,8 @@ export const useStore = create<AppStore>((set, get) => ({
       const scan = await api.scanProject(id);
       if (get().activeId !== id) return;
       const sel = get().selected;
-      let nextSel = sel;
-      if (sel) {
+      let nextSel: Selection | null = sel;
+      if (sel && sel.node.kind !== 'theme' && sel.node.kind !== 'project') {
         const fresh = findNode(scan.roots, sel.node.id) ?? findNode(scan.roots, `file:${sel.node.path}`) ?? null;
         if (fresh) {
           if (fresh.kind === 'group') {
@@ -134,9 +134,22 @@ export const useStore = create<AppStore>((set, get) => ({
           } else {
             nextSel = { node: fresh };
           }
+        } else {
+          // 之前选中的文件 / 文件夹已被移动或删除
+          nextSel = null;
         }
       }
-      set({ scan, scanning: false, selected: nextSel });
+      // 文件内容可能刚被修改过：清空预览缓存，并在选中文件仍然存在时重新读取预览
+      previewCache.clear();
+      set({
+        scan,
+        scanning: false,
+        selected: nextSel,
+        ...(nextSel ? {} : { preview: null, previewLoading: false }),
+      });
+      if (nextSel && nextSel.node.path && ['file', 'group', 'theme-item'].includes(nextSel.node.kind)) {
+        void get().previewPath(nextSel.node.path);
+      }
     } catch (e) {
       set({ scanning: false });
       if (!silent) get().showToast(`扫描文件夹失败：${String(e)}`);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Folder, FolderPlus, Library as LibraryIcon, Plus, Search, X } from 'lucide-react';
+import { Folder, FolderInput, FolderPlus, Library as LibraryIcon, Plus, Search, X } from 'lucide-react';
 import { open } from '@tauri-apps/plugin-dialog';
 import { openPath } from '@tauri-apps/plugin-opener';
 import { api, type LibraryData, type LibraryItem, type LibraryItemPatch, type PreviewResult } from '../api';
@@ -32,8 +32,12 @@ function statusClass(s: string): string {
 
 export default function Library() {
   const showToast = useStore((s) => s.showToast);
+  const projects = useStore((s) => s.projects);
 
   const [data, setData] = useState<LibraryData | null>(null);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [linking, setLinking] = useState(false);
+  const linkPopRef = useRef<HTMLDivElement>(null);
   const [activeType, setActiveType] = useState('all');
   const [q, setQ] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -72,8 +76,40 @@ export default function Library() {
   useEffect(() => {
     setDraft(selected ? draftOf(selected) : null);
     setConfirmDelete(false);
+    setLinkOpen(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId]);
+
+  // 关闭「引用到项目」下拉
+  useEffect(() => {
+    if (!linkOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (linkPopRef.current && !linkPopRef.current.contains(e.target as Node)) setLinkOpen(false);
+    };
+    window.addEventListener('mousedown', onDown);
+    return () => window.removeEventListener('mousedown', onDown);
+  }, [linkOpen]);
+
+  const linkToProject = async (projectId: string) => {
+    if (!selected || linking) return;
+    setLinking(true);
+    try {
+      const res = await api.linkLibraryToProject(selected.id, projectId);
+      setLinkOpen(false);
+      // 如果被引用的正是当前打开的项目，同步刷新工作区里的主题，切回导图马上能看到「资料库引用」
+      const st = useStore.getState();
+      if (st.activeId === projectId) void st.refreshThemes();
+      showToast(
+        res.already
+          ? `项目「${res.projectName}」的主题「${res.themeName}」里已有这份资料`
+          : `已引用到项目「${res.projectName}」的主题「${res.themeName}」`,
+      );
+    } catch (e) {
+      showToast(`引用到项目失败：${String(e)}`);
+    } finally {
+      setLinking(false);
+    }
+  };
 
   // load preview when selection changes
   useEffect(() => {
@@ -372,6 +408,38 @@ export default function Library() {
             </header>
 
             <div className="lib-detail-actions">
+              <div className="lib-link-wrap" ref={linkPopRef}>
+                <button
+                  type="button"
+                  className={`btn ghost small ${linkOpen ? 'active' : ''}`}
+                  onClick={() => setLinkOpen((o) => !o)}
+                  title="把这份资料作为引用加入某个项目的「资料库引用」主题（不移动原文件）"
+                >
+                  <FolderInput size={13} strokeWidth={2} /> 引用到项目
+                </button>
+                {linkOpen ? (
+                  <div className="lib-link-pop" role="menu" aria-label="选择要引用的项目">
+                    <div className="lib-link-pop-title">引用到哪个项目？</div>
+                    {projects.length === 0 ? (
+                      <div className="lib-link-empty">还没有项目，请先到「项目」里新建一个。</div>
+                    ) : (
+                      projects.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          className="lib-link-row"
+                          disabled={linking}
+                          onClick={() => void linkToProject(p.id)}
+                        >
+                          <i style={{ background: p.color || '#007aff' }} />
+                          <span>{p.name}</span>
+                        </button>
+                      ))
+                    )}
+                    <div className="lib-link-pop-tip">会在该项目下新建 / 加入主题「资料库引用」，导图里即可看到。</div>
+                  </div>
+                ) : null}
+              </div>
               <button className="btn ghost small" onClick={() => openPath(selected.filePath).catch((e) => showToast(`无法打开：${String(e)}`))}>
                 用系统程序打开
               </button>

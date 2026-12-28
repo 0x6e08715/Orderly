@@ -1,10 +1,12 @@
 mod commands;
 pub mod db;
 pub mod explorer;
+pub mod gitinfo;
 pub mod models;
 pub mod modules;
 pub mod preview;
 pub mod scanner;
+pub mod watcher;
 
 use commands::AppState;
 use std::sync::Mutex;
@@ -114,6 +116,8 @@ pub fn run() {
             std::fs::create_dir_all(&dir).ok();
             let conn = db::open(&dir.join("orderly.db"))?;
             app.manage(AppState { db: Mutex::new(conn) });
+            // 每 4 秒检查一次项目文件夹是否有变化，有变化就通知前端自动刷新
+            watcher::spawn(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -168,6 +172,17 @@ pub fn run() {
             commands::gantt_create,
             commands::gantt_update,
             commands::gantt_delete,
+            // 评审记录
+            commands::list_reviews,
+            commands::save_review,
+            commands::delete_review,
+            // 项目台账导出
+            commands::export_project_ledger,
+            // 资料库互存
+            commands::store_file_to_library,
+            commands::link_library_to_project,
+            // Git 仓库状态
+            commands::get_git_info,
             // 在资源管理器中定位 / 打开
             commands::reveal_in_explorer,
             commands::open_in_explorer,

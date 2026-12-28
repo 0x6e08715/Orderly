@@ -315,6 +315,102 @@ pub struct GanttTask {
 
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
+pub struct Review {
+    pub id: String,
+    pub project_id: String,
+    pub title: String,
+    /// YYYY-MM-DD
+    pub review_date: String,
+    /// 需求评审 / 设计评审 / 测试评审 / 发布评审 / 复盘 / 其他
+    pub kind: String,
+    pub host: String,
+    pub attendees: String,
+    /// 评审对象 / 版本
+    pub target: String,
+    /// 待定 / 通过 / 有条件通过 / 不通过
+    pub result: String,
+    /// 意见与问题
+    pub notes: String,
+    /// 跟进事项
+    pub actions: String,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct ReviewInput {
+    /// 为空表示新建
+    pub id: Option<String>,
+    pub project_id: String,
+    pub title: String,
+    pub review_date: String,
+    pub kind: String,
+    pub host: String,
+    pub attendees: String,
+    pub target: String,
+    pub result: String,
+    pub notes: String,
+    pub actions: String,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct LibraryStoreResult {
+    pub data: LibraryData,
+    pub item_id: String,
+    pub title: String,
+    pub dest_path: String,
+    /// true 表示这份来源文件之前已经存过，直接复用已有存档
+    pub deduped: bool,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct LinkToProjectResult {
+    pub theme_id: String,
+    pub theme_name: String,
+    pub created_theme: bool,
+    /// true 表示该主题里已有这份资料，没有重复添加
+    pub already: bool,
+    pub project_name: String,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct GitCommit {
+    pub hash: String,
+    pub date: String,
+    pub author: String,
+    pub subject: String,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct GitInfo {
+    pub is_repo: bool,
+    /// 仓库根目录
+    pub repo_root: String,
+    /// 实际命中的项目文件夹
+    pub folder: String,
+    pub branch: String,
+    /// 原始 remote（如 git@github.com:user/repo.git）
+    pub remote: String,
+    /// 可点击打开的网页地址
+    pub remote_url: String,
+    pub ahead: i64,
+    pub behind: i64,
+    /// 已暂存（index 有改动）
+    pub staged: i64,
+    /// 已修改未暂存
+    pub changed: i64,
+    /// 未跟踪文件
+    pub untracked: i64,
+    pub commits: Vec<GitCommit>,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
 pub struct AppInfo {
     pub data_dir: String,
     pub db_path: String,
