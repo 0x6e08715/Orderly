@@ -122,10 +122,7 @@ function ReportBackfillModal({ today, author, reports, busy, onClose, onOpenExis
     >
       <div className="modal rp-bf-modal" role="dialog" aria-modal="true" aria-label="补写日报周报">
         <div className="modal-head">
-          <div>
-            <h2>补写日报 / 周报</h2>
-            <p className="modal-sub">之前没写的日子或周，现在补上当时的完成情况、下一步计划与问题风险</p>
-          </div>
+          <h2>补写日报 / 周报</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="关闭" disabled={busy}>
             <X size={16} strokeWidth={2.2} />
           </button>
@@ -143,7 +140,7 @@ function ReportBackfillModal({ today, author, reports, busy, onClose, onOpenExis
           {isDaily ? (
             <div className="rp-bf-pick">
               <label className="field">
-                <span>选择要补写的日期（不能晚于今天）</span>
+                <span>补写日期</span>
                 <input type="date" value={dailyDate} max={today} onChange={(e) => setDailyDate(e.target.value)} />
               </label>
               <div className="rp-bf-chips">
@@ -190,16 +187,16 @@ function ReportBackfillModal({ today, author, reports, busy, onClose, onOpenExis
           <div className="rp-bf-existing">
             {!valid ? (
               <div className="rp-bf-none">
-                <CircleAlert size={14} strokeWidth={2} /> 不能补写未来的日期，请选择今天或之前的{isDaily ? '日期' : '周'}。
+                <CircleAlert size={14} strokeWidth={2} /> 不能选择未来的{isDaily ? '日期' : '周'}
               </div>
             ) : entries.length === 0 ? (
               <div className="rp-bf-none">
-                <CircleAlert size={14} strokeWidth={2} /> 这个{isDaily ? '日期' : '周'}还没有{kindLabel}，可以直接新建补写。
+                <CircleAlert size={14} strokeWidth={2} /> 这里还没有{kindLabel}
               </div>
             ) : (
               <>
                 <div className="rp-bf-existing-title">
-                  这个{isDaily ? '日期' : '周'}已有 {entries.length} 份{kindLabel}，点击可直接打开：
+                  已有 {entries.length} 份{kindLabel}
                 </div>
                 {entries.map((r) => {
                   const snippet = r.done || r.plan || r.issues;
@@ -230,7 +227,7 @@ function ReportBackfillModal({ today, author, reports, busy, onClose, onOpenExis
           </div>
         </div>
         <div className="modal-foot">
-          <span className="rp-bf-foot-author">署名：{author.trim() || '未署名'}（可在编辑器里修改）</span>
+          <span className="rp-bf-foot-author">署名：{author.trim() || '未署名'}</span>
           <div className="modal-foot-actions">
             <button type="button" className="btn ghost small" onClick={onClose} disabled={busy}>
               取消
@@ -569,7 +566,6 @@ export default function ReportsView({ project, openRequest, onChanged }: Props) 
           >
             <span className="rp-quick-main">
               <span className="rp-quick-title">补写往日 / 往期</span>
-              <span className="rp-quick-sub">选过去的某一天或某一周补一篇</span>
             </span>
             <span className="rp-chip">
               <CalendarPlus size={12} strokeWidth={2.2} /> 去补写
@@ -589,7 +585,7 @@ export default function ReportsView({ project, openRequest, onChanged }: Props) 
           {loading ? (
             <div className="rp-list-empty">正在读取汇报…</div>
           ) : filtered.length === 0 ? (
-            <div className="rp-list-empty">{reports.length === 0 ? '还没有汇报。点上面的按钮写第一篇。' : '这个筛选下还没有汇报'}</div>
+            <div className="rp-list-empty">{reports.length === 0 ? '还没有汇报' : '这个筛选下还没有汇报'}</div>
           ) : (
             groups.map((g) => (
               <div key={g.key} className="rp-group">
@@ -626,9 +622,6 @@ export default function ReportsView({ project, openRequest, onChanged }: Props) 
               <NotebookPen size={21} strokeWidth={1.7} />
             </div>
             <h3>还没有日报周报</h3>
-            <p>
-              日报和周报都绑定在项目上：每天记下「完成 / 计划 / 问题与风险」，每周一汇总；还能一键把项目待办里完成和到期的事项带进来。
-            </p>
             <div className="rp-empty-actions">
               <button className="btn primary" onClick={() => void openFor('daily')} disabled={busy}>
                 <SquarePen size={15} strokeWidth={2} /> 写今日日报
@@ -693,54 +686,44 @@ export default function ReportsView({ project, openRequest, onChanged }: Props) 
                         /* ignore */
                       }
                     }}
-                    placeholder="你的名字（可留空）"
+                    placeholder="你的名字"
                     aria-label="汇报署名"
                   />
                 </label>
-                <span className="rp-body-hint">同一项目同一天可以按署名各写一份日报；保存后可在左侧回看</span>
               </div>
 
               <section className="rp-section">
-                <div className="rp-section-label">
-                  {doneLabel}
-                  <span>一行一条，写清楚结果或进展</span>
-                </div>
+                <div className="rp-section-label">{doneLabel}</div>
                 <textarea
                   className="rp-textarea"
                   value={done}
                   onChange={(e) => setDone(e.target.value)}
                   rows={isWeekly ? 7 : 5}
-                  placeholder={isWeekly ? '例：完成支付回调幂等方案评审\n例：全量回归第一轮通过' : '例：完成支付回调幂等方案评审\n例：修复订单状态机两个边界问题'}
+                  placeholder="例：完成支付回调幂等方案评审"
                   aria-label={doneLabel}
                 />
               </section>
 
               <section className="rp-section">
-                <div className="rp-section-label">
-                  {planLabel}
-                  <span>接下来准备做什么</span>
-                </div>
+                <div className="rp-section-label">{planLabel}</div>
                 <textarea
                   className="rp-textarea"
                   value={plan}
                   onChange={(e) => setPlan(e.target.value)}
                   rows={isWeekly ? 6 : 4}
-                  placeholder={isWeekly ? '例：完成全量回归并清零 P1/P2 缺陷\n例：准备 v2.0.0 发布检查清单' : '例：全量回归测试第一轮\n例：补充压测脚本'}
+                  placeholder="例：全量回归测试第一轮"
                   aria-label={planLabel}
                 />
               </section>
 
               <section className="rp-section">
-                <div className="rp-section-label">
-                  问题与风险
-                  <span>需要协调、可能延期或依赖他人的事项，没有可以留空</span>
-                </div>
+                <div className="rp-section-label">问题与风险</div>
                 <textarea
                   className="rp-textarea"
                   value={issues}
                   onChange={(e) => setIssues(e.target.value)}
                   rows={3}
-                  placeholder="例：灰度白名单配置页面排期未定，可能影响 10% 灰度放量"
+                  placeholder="例：灰度白名单页面排期未定"
                   aria-label="问题与风险"
                 />
               </section>
@@ -748,7 +731,6 @@ export default function ReportsView({ project, openRequest, onChanged }: Props) 
 
             <footer className="rp-status">
               <span className={dirty ? 'dirty' : ''}>{dirty ? '● 有未保存的修改' : '已保存'}</span>
-              <span>⌘S / Ctrl + S 保存</span>
             </footer>
           </>
         )}

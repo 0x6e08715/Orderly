@@ -228,7 +228,6 @@ export default function Knowledge() {
       <header className="module-head">
         <div>
           <h1>知识库</h1>
-          <p className="module-sub">把需求评审、发布清单、排障复盘和技术方案写下来 · 支持 Markdown 与历史版本</p>
         </div>
         <div className="module-actions">
           <span className="module-count">{pages.length} 篇页面</span>
@@ -239,7 +238,7 @@ export default function Knowledge() {
         <aside className="kb-side">
           <div className="search-input kb-search">
             <Search size={15} strokeWidth={2} />
-            <input ref={searchRef} value={q} aria-label="搜索知识库" onChange={(e) => setQ(e.target.value)} placeholder="搜索页面标题或正文…" />
+            <input ref={searchRef} value={q} aria-label="搜索知识库" onChange={(e) => setQ(e.target.value)} placeholder="搜索页面…" />
             {q ? (
               <button className="search-clear" onClick={() => setQ('')} aria-label="清空">
                 <X size={11} strokeWidth={2.6} />
@@ -249,7 +248,7 @@ export default function Knowledge() {
 
           <div className="kb-list">
             {filtered.length === 0 ? (
-              <div className="kb-list-empty">{pages.length === 0 ? '还没有页面，从右侧选一个模板开始。' : '没有匹配的页面'}</div>
+              <div className="kb-list-empty">{pages.length === 0 ? '还没有页面' : '没有匹配的页面'}</div>
             ) : (
               filtered.map((p) => (
                 <button key={p.id} className={`kb-item ${p.id === selectedId ? 'active' : ''}`} onClick={() => selectPage(p)}>
@@ -282,13 +281,11 @@ export default function Knowledge() {
           ) : !selected ? (
             <div className="kb-welcome">
               <h2>开始写第一篇页面</h2>
-              <p>知识库像一本团队的研发手册：需求评审纪要、发布检查清单、排障复盘、踩过的坑和技术方案都可以写在这里。选一个模板开始：</p>
               <div className="kb-tpl-grid">
                 {TEMPLATES.map((t) => (
                   <button key={t.title} className="kb-tpl-card" onClick={() => void createFromTemplate(t)}>
                     <span className="kb-tpl-icon">{t.icon}</span>
                     <b>{t.title}</b>
-                    <small>{t.desc}</small>
                   </button>
                 ))}
               </div>
@@ -332,14 +329,13 @@ export default function Knowledge() {
                 <div className="kb-versions">
                   <div className="kb-versions-head">
                     <b>历史版本</b>
-                    <span>每次保存都会把上一版存在这里，最多保留 30 个</span>
                     <button className="icon-btn small" onClick={() => setShowVersions(false)} aria-label="关闭历史版本">
                       <X size={12} strokeWidth={2.2} />
                     </button>
                   </div>
                   <div className="kb-versions-list">
                     {versions.length === 0 ? (
-                      <div className="kb-versions-empty">还没有历史版本。修改内容并再次保存后，就会自动留存上一版。</div>
+                      <div className="kb-versions-empty">还没有历史版本</div>
                     ) : (
                       versions.map((v) => (
                         <div key={v.id} className="kb-ver-row">
@@ -363,7 +359,7 @@ export default function Knowledge() {
                     className="kb-textarea"
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
-                    placeholder={'开始写…\n\n支持 Markdown：\n# 一级标题   ## 二级标题\n**加粗**  *斜体*  `代码`  > 引用\n- 列表   - [ ] 待办   --- 分隔线\n``` 代码块 ```'}
+                    placeholder="开始写…"
                     spellCheck={false}
                   />
                 ) : (
@@ -372,7 +368,6 @@ export default function Knowledge() {
                       <div className="kb-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(content) }} />
                     ) : (
                       <div className="kb-empty-content">
-                        这一页还是空的，切到「编辑」开始写吧。
                         <button className="btn ghost small" onClick={() => setMode('edit')}>
                           去编辑
                         </button>
@@ -384,7 +379,6 @@ export default function Knowledge() {
 
               <div className="kb-status">
                 <span>{dirty ? '● 有未保存的修改' : '已保存'}</span>
-                <span>Ctrl + S 保存 · 最近更新 {selected.updatedAt}</span>
               </div>
             </>
           )}

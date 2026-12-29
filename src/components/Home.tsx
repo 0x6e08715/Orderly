@@ -71,7 +71,6 @@ export default function Home() {
       <header className="home-head">
         <div>
           <h1>项目</h1>
-          <p className="home-sub">本地优先 · 需求、设计、测试、发布资料留在原来的文件夹里，导图只记录位置和整理结果</p>
         </div>
         <button className="btn primary lg" onClick={startCreate}>
           <Plus size={16} strokeWidth={2.4} /> 新建项目
@@ -111,7 +110,6 @@ export default function Home() {
             <FolderKanban size={44} strokeWidth={1.35} />
           </div>
           <h2>还没有项目</h2>
-          <p>新建一个软件项目，关联硬盘上已有的需求、设计、测试、发布文件夹，几秒钟就能看到自动生成的思维导图。</p>
           <button className="btn primary lg" onClick={startCreate}>
             <Plus size={16} strokeWidth={2.4} /> 新建第一个项目
           </button>

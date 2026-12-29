@@ -326,7 +326,7 @@ export default function Workspace() {
             <h2 title={project.name}>{project.name}</h2>
           </div>
           <div className="tb-meta">
-            {[project.client, project.code, project.owner, totalSizeText].filter(Boolean).join(' · ') || '未填写项目信息'}
+            {[project.client, project.code, project.owner, totalSizeText].filter(Boolean).join(' · ')}
           </div>
         </div>
 
@@ -360,7 +360,7 @@ export default function Workspace() {
                   (e.target as HTMLInputElement).blur();
                 }
               }}
-              placeholder="搜索项目文件（空格分词，! 排除）"
+              placeholder="搜索项目文件"
             />
             {searchQ ? (
               <button
@@ -383,7 +383,7 @@ export default function Workspace() {
                 </div>
               ) : hits && hits.length > 0 ? (
                 <>
-                  <div className="search-count">找到 {hits.length} 个文件（最多显示 150 个）</div>
+                  <div className="search-count">找到 {hits.length} 个文件</div>
                   {hits.map((h) => (
                     <button key={h.path} className="search-hit" onClick={() => pickHit(h)} title={h.path}>
                       <span className={`sh-badge pk-${h.previewKind}`}>{extBadge(h.name.includes('.') ? h.name.split('.').pop()! : '') || 'FILE'}</span>
@@ -576,11 +576,8 @@ export default function Workspace() {
                   ))}
                 </div>
               ) : (
-                <div className="sc-muted small">这个仓库还没有提交记录。</div>
+                <div className="sc-muted small">暂无提交</div>
               )}
-              <div className="git-root" title={gitInfo.repoRoot}>
-                仓库位置：{baseName(gitInfo.repoRoot)}
-              </div>
             </section>
           ) : null}
 
@@ -639,9 +636,7 @@ export default function Workspace() {
               <h4>版本组</h4>
               <span className="sc-count">{scan?.groups.length ?? 0}</span>
             </div>
-            {scan && scan.groups.length === 0 ? (
-              <div className="sc-muted">没有发现同名多版本文件。文件名带 v2、修改稿、最终版、(1) 等字样时，会自动识别成版本组。</div>
-            ) : null}
+            {scan && scan.groups.length === 0 ? <div className="sc-muted">暂无版本组</div> : null}
             <div className="vg-list">
               {(scan?.groups ?? []).map((g) => (
                 <button key={g.key} className="vg-row" onClick={() => focusGroup(g)} title={`定稿：${g.finalPath}`}>
@@ -665,7 +660,6 @@ export default function Workspace() {
               <h4>主题</h4>
               <span className="sc-count">{themes.length}</span>
             </div>
-            <div className="sc-muted small">同一份文件可以归入多个主题，原文件不搬家。</div>
             <div className="theme-list">
               {themes.map((t) => (
                 <div key={t.id} className="theme-row">
@@ -695,7 +689,7 @@ export default function Workspace() {
                     if (e.key === 'Enter') void createTheme();
                     if (e.key === 'Escape') setThemeDraft(null);
                   }}
-                  placeholder="主题名称，如：汇报材料 / 合同依据"
+                  placeholder="主题名称"
                 />
                 <div className="theme-new-row">
                   <div className="color-row small">

@@ -93,7 +93,6 @@ export default function PreviewPanel() {
             <FolderKanban size={21} strokeWidth={1.7} />
           </div>
           <h4>项目画布</h4>
-          <p>左侧是项目的文件夹和主题。点击任意文件即可在这里预览，点击文件夹可写备注。</p>
         </div>
       );
     }
@@ -104,7 +103,6 @@ export default function PreviewPanel() {
             <Hash size={21} strokeWidth={1.8} />
           </div>
           <h4>主题 · {node.name}</h4>
-          <p>主题里放的是文件的引用，原文件仍留在原来的文件夹。右键画布上的文件或文件夹，选择「归入主题」即可添加。</p>
         </div>
       );
     }
@@ -114,7 +112,6 @@ export default function PreviewPanel() {
           <Folder size={21} strokeWidth={1.7} />
         </div>
         <h4>文件夹</h4>
-        <p>双击画布上的文件夹可以折叠或展开。可在下方给这个文件夹写一张备注。</p>
       </div>
     );
   };
@@ -170,10 +167,7 @@ export default function PreviewPanel() {
       <div className="pp-body">
         {group && node.kind === 'group' ? (
           <div className="pp-versions">
-            <div className="pp-sec-title">
-              版本与定稿
-              <span>导图上只显示定稿，其余版本收在这里</span>
-            </div>
+            <div className="pp-sec-title">版本与定稿</div>
             {group.members
               .slice()
               .sort((a, b) => b.mtime - a.mtime)
@@ -201,7 +195,7 @@ export default function PreviewPanel() {
         {memberGroup && node.kind === 'file' ? (
           <div className="pp-group-hint">
             <span>
-              属于版本组「{memberGroup.base}」· 共 {memberGroup.members.length} 版
+              版本组 · {memberGroup.members.length} 版
             </span>
             <div className="pp-group-btns">
               {!node.isFinal ? (
@@ -231,7 +225,6 @@ export default function PreviewPanel() {
         <footer className="pp-note">
           <div className="pp-note-head">
             <span>备注</span>
-            <span className="pp-note-hint">Ctrl + Enter 保存</span>
           </div>
           <textarea
             value={note}
@@ -243,7 +236,7 @@ export default function PreviewPanel() {
                 void saveNote();
               }
             }}
-            placeholder="写一张备注贴在这里：谁给的、为什么这么改、下一步做什么…"
+            placeholder="备注"
             rows={2}
           />
         </footer>

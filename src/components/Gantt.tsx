@@ -29,7 +29,6 @@ export default function Gantt() {
       <header className="module-head">
         <div>
           <h1>甘特图</h1>
-          <p className="module-sub">给每个软件项目排期：拖动任务条改期、拖两端改工期，里程碑与进度一眼看清</p>
         </div>
         <div className="module-actions">
           <span className="module-count">{projects.length} 个项目</span>
@@ -59,15 +58,13 @@ export default function Gantt() {
             ))}
             {!loading && projects.length === 0 ? <div className="gt-proj-empty">还没有项目</div> : null}
           </div>
-          <div className="gt-side-foot">
-            {projects.length === 0 ? (
+          {projects.length === 0 ? (
+            <div className="gt-side-foot">
               <button type="button" className="btn ghost small full" onClick={() => setModule('projects')}>
                 <FolderKanban size={14} strokeWidth={2} /> 去新建项目
               </button>
-            ) : (
-              <div className="gt-side-tip">任务与里程碑按项目保存在本机；新项目建好后会出现在这里。</div>
-            )}
-          </div>
+            </div>
+          ) : null}
         </aside>
 
         <main className="gt-main">
@@ -81,7 +78,6 @@ export default function Gantt() {
                 <ChartGantt size={44} strokeWidth={1.35} />
               </div>
               <h2>先建一个项目，再来排期</h2>
-              <p>甘特图按项目保存：新建软件项目后，在左侧选中它，就可以添加任务、里程碑，或从待办导入。</p>
               <button type="button" className="btn primary lg" onClick={() => setModule('projects')}>
                 <FolderKanban size={16} strokeWidth={2} /> 去项目列表
               </button>

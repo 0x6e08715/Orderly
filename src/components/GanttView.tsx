@@ -179,10 +179,7 @@ function GanttTaskModal({ projectId, projectColor, task, onClose, onSaved, onDel
         }}
       >
         <div className="modal-head">
-          <div>
-            <h2>{task ? '编辑任务' : '添加任务'}</h2>
-            <p className="modal-sub">在甘特图上拖动任务条可整体改期，拖两端可调整工期</p>
-          </div>
+          <h2>{task ? '编辑任务' : '添加任务'}</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="关闭" disabled={busy}>
             <X size={16} strokeWidth={2.2} />
           </button>
@@ -196,18 +193,18 @@ function GanttTaskModal({ projectId, projectColor, task, onClose, onSaved, onDel
                 value={title}
                 maxLength={120}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="例如：需求评审 / 接口联调 / 灰度发布"
+                placeholder="任务名称"
               />
             </label>
             <label className="field">
               <span>负责人</span>
-              <input value={owner} maxLength={40} onChange={(e) => setOwner(e.target.value)} placeholder="姓名或角色（可选）" />
+              <input value={owner} maxLength={40} onChange={(e) => setOwner(e.target.value)} placeholder="负责人" />
             </label>
             <label className="field">
               <span>里程碑</span>
               <span className="gt-check">
                 <input type="checkbox" checked={milestone} onChange={(e) => setMilestone(e.target.checked)} />
-                <span>设为里程碑（单日节点）</span>
+                <span>设为里程碑</span>
               </span>
             </label>
             <label className="field">
@@ -225,7 +222,7 @@ function GanttTaskModal({ projectId, projectColor, task, onClose, onSaved, onDel
               />
             </label>
             <label className="field">
-              <span>截止日期{milestone ? '（里程碑 = 开始当天）' : ''}</span>
+              <span>截止日期</span>
               <input
                 type="date"
                 value={milestone ? start : end}
@@ -274,9 +271,7 @@ function GanttTaskModal({ projectId, projectColor, task, onClose, onSaved, onDel
               >
                 <Trash2 size={13} strokeWidth={2} /> {confirmDel ? '再点一次确认删除' : '删除任务'}
               </button>
-            ) : (
-              <span className="modal-foot-note">保存后可在时间轴上拖动调整</span>
-            )}
+            ) : null}
           </div>
           <div className="modal-foot-actions">
             <button type="button" className="btn ghost small" onClick={onClose} disabled={busy}>
@@ -585,7 +580,6 @@ export default function GanttView({ project }: { project: Project }) {
             <CalendarRange size={44} strokeWidth={1.35} />
           </div>
           <h3>还没有排期任务</h3>
-          <p>把项目拆成几个阶段或任务（需求、设计、开发、测试、发布…），填上起止日期，就会在这里画出时间条；里程碑用菱形标出。</p>
           <div className="gt-empty-actions">
             <button type="button" className="btn primary" onClick={() => setModal({ mode: 'new', task: null })}>
               <Plus size={15} strokeWidth={2.3} /> 添加第一个任务
@@ -594,7 +588,6 @@ export default function GanttView({ project }: { project: Project }) {
               <ListPlus size={14} strokeWidth={2} /> 从待办导入
             </button>
           </div>
-          <small>提示：待办里属于本项目、未完成且带截止日期的条目可以一键导入。</small>
         </div>
       ) : (
         <div className="gt-scroll" ref={scrollRef}>
@@ -756,7 +749,7 @@ export default function GanttView({ project }: { project: Project }) {
       {!loading && tasks.length > 0 ? (
         <div className="gt-legend">
           <span>
-            <i className="gt-lg-bar" /> 任务条：拖动改期，拖两端改工期
+            <i className="gt-lg-bar" /> 任务条
           </span>
           <span>
             <i className="gt-lg-ms" /> 里程碑
@@ -764,7 +757,6 @@ export default function GanttView({ project }: { project: Project }) {
           <span>
             <i className="gt-lg-today" /> 今天
           </span>
-          <span className="gt-legend-tip">点击任务条或左侧任务名可查看详情、改进度</span>
         </div>
       ) : null}
 

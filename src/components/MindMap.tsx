@@ -350,7 +350,6 @@ export default function MindMap({ focusTarget, onEditProject }: Props) {
         <div className="mm-empty">
           <div className="mm-empty-card">
             <h3>这个项目还没有关联文件夹</h3>
-            <p>添加一个已有的项目文件夹，Orderly 会按目录结构自动生成思维导图，文件留在原位置不动。</p>
             <button className="btn primary" onClick={onEditProject}>
               关联项目文件夹
             </button>
@@ -491,8 +490,6 @@ export default function MindMap({ focusTarget, onEditProject }: Props) {
           </button>
         </div>
       ) : null}
-
-      {!emptyProject ? <div className="mm-hint">拖动平移 · 滚轮缩放 · 双击展开/折叠 · 右键更多操作</div> : null}
 
       {menu && menuNode ? (
         <>

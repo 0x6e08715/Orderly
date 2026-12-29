@@ -257,7 +257,6 @@ export default function Library() {
       <header className="module-head">
         <div>
           <h1>资料库</h1>
-          <p className="module-sub">标准规范、文档模板、产品技术文档和截图原型统一归档 · 只记录位置，原文件不搬家</p>
         </div>
         <div className="module-actions">
           <button className="btn ghost" onClick={() => void addFolder()} disabled={busy}>
@@ -302,7 +301,7 @@ export default function Library() {
                   if (e.key === 'Enter') void createType();
                   if (e.key === 'Escape') setAddingType(false);
                 }}
-                placeholder="类型名称，如：测试资料 / 竞品分析"
+                placeholder="类型名称"
               />
               <div className="lib-new-type-row">
                 <div className="color-row small">
@@ -325,18 +324,13 @@ export default function Library() {
               <Plus size={14} strokeWidth={2.2} /> 新建类型
             </button>
           )}
-
-          <div className="lib-side-tip">
-            <b>自动识别</b>
-            文件名像「GBT 8567-2006 …」的会归入标准规范并记下编号（自动规范成 GB/T）；带「合同」「模板」「接口 / 文档 / 方案」字样的自动归类，截图和原型图归入「截图与原型」，随时可改。
-          </div>
         </aside>
 
         <section className="lib-main">
           <div className="lib-search-row">
             <div className="search-input lib-search">
               <Search size={15} strokeWidth={2} />
-              <input ref={searchRef} value={q} aria-label="搜索资料" onChange={(e) => setQ(e.target.value)} placeholder="按名称、编号、标签搜索资料…" />
+              <input ref={searchRef} value={q} aria-label="搜索资料" onChange={(e) => setQ(e.target.value)} placeholder="搜索资料…" />
               {q ? (
                 <button className="search-clear" onClick={() => setQ('')} aria-label="清空">
                   <X size={11} strokeWidth={2.6} />
@@ -353,7 +347,6 @@ export default function Library() {
                   <LibraryIcon size={21} strokeWidth={1.7} />
                 </div>
                 <h3>{data && data.items.length > 0 ? '没有符合条件的资料' : '资料库还是空的'}</h3>
-                <p>{data && data.items.length > 0 ? '换个关键词或类型试试。' : '把常用的标准规范、文档模板、接口文档和原型截图加进来，项目里随时引用。'}</p>
                 {!data || data.items.length === 0 ? (
                   <button className="btn primary" onClick={() => void addFiles()}>
                     <Plus size={15} strokeWidth={2.4} /> 添加资料文件
@@ -419,9 +412,9 @@ export default function Library() {
                 </button>
                 {linkOpen ? (
                   <div className="lib-link-pop" role="menu" aria-label="选择要引用的项目">
-                    <div className="lib-link-pop-title">引用到哪个项目？</div>
+                    <div className="lib-link-pop-title">引用到项目</div>
                     {projects.length === 0 ? (
-                      <div className="lib-link-empty">还没有项目，请先到「项目」里新建一个。</div>
+                      <div className="lib-link-empty">还没有项目</div>
                     ) : (
                       projects.map((p) => (
                         <button
@@ -436,7 +429,6 @@ export default function Library() {
                         </button>
                       ))
                     )}
-                    <div className="lib-link-pop-tip">会在该项目下新建 / 加入主题「资料库引用」，导图里即可看到。</div>
                   </div>
                 ) : null}
               </div>
@@ -480,7 +472,7 @@ export default function Library() {
                   </label>
                   <label className="field">
                     <span>编号 / 标准号</span>
-                    <input value={draft.code} onChange={(e) => setDraftField('code', e.target.value)} placeholder="例如 GB/T 8567-2006" />
+                    <input value={draft.code} onChange={(e) => setDraftField('code', e.target.value)} placeholder="如 GB/T 8567-2006" />
                   </label>
                   <label className="field">
                     <span>状态</span>
@@ -493,13 +485,13 @@ export default function Library() {
                     </select>
                   </label>
                   <label className="field">
-                    <span>标签（逗号分隔）</span>
-                    <input value={draft.tags} onChange={(e) => setDraftField('tags', e.target.value)} placeholder="如：需求, 支付, v2.0" />
+                    <span>标签</span>
+                    <input value={draft.tags} onChange={(e) => setDraftField('tags', e.target.value)} placeholder="逗号分隔" />
                   </label>
                 </div>
                 <label className="field">
                   <span>备注</span>
-                  <textarea rows={2} value={draft.note} onChange={(e) => setDraftField('note', e.target.value)} placeholder="适用范围、版本说明、来源链接…" />
+                  <textarea rows={2} value={draft.note} onChange={(e) => setDraftField('note', e.target.value)} placeholder="补充说明" />
                 </label>
                 <div className="lib-form-foot">
                   <span className="lib-size-note">
@@ -518,7 +510,6 @@ export default function Library() {
                       <Folder size={21} strokeWidth={1.7} />
                     </div>
                     <h4>资料文件夹</h4>
-                    <p>这是一个文件夹引用，点击上方「在文件夹中显示」打开它。</p>
                   </div>
                 ) : (
                   <PreviewContent preview={preview} loading={previewLoading} compact onError={showToast} />

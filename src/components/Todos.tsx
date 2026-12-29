@@ -255,7 +255,6 @@ export default function Todos() {
       <header className="module-head">
         <div>
           <h1>待办</h1>
-          <p className="module-sub">需求评审、联调、测试、发版、复盘，随手记，也可以挂到项目上 · 今天到期的会排在最前面</p>
         </div>
         <div className="module-actions">
           <div className="todo-stats">
@@ -287,7 +286,7 @@ export default function Todos() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter') void add();
               }}
-              placeholder="记一条待办，回车添加…（例如：评审支付回调幂等方案）"
+              placeholder="记一条待办，回车添加…"
             />
             <input className="todo-add-date" type="date" value={due} onChange={(e) => setDue(e.target.value)} title="截止日期" />
             <select className="todo-add-proj" value={projectId} onChange={(e) => setProjectId(e.target.value)} title="关联项目（可选）">
@@ -351,7 +350,6 @@ export default function Todos() {
               <ListChecks size={21} strokeWidth={1.7} />
             </div>
                 <h3>{todos.length === 0 ? '还没有待办' : '这里没有待办'}</h3>
-                <p>{todos.length === 0 ? '在上面输入一句话，回车就记下来了。' : '换个筛选条件看看，或者新增一条。'}</p>
               </div>
             ) : dayFilter || filter === 'done' ? (
               <div className="todo-group">{visible.map(renderRow)}</div>
@@ -435,7 +433,6 @@ export default function Todos() {
               <i className="dot ok" /> 已完成
             </span>
           </div>
-          <div className="cal-tip">点某一天可以只看那天的安排，再点一次取消。添加待办时会把日期填成那一天。</div>
         </aside>
       </div>
     </div>

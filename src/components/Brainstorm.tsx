@@ -60,27 +60,18 @@ type Interaction =
   | { type: 'erase'; before: CanvasSnap; erased: boolean };
 
 const TOOLS: { key: BrainstormTool; label: string; hint: string; icon: React.ReactNode }[] = [
-  { key: 'select', label: '选择 / 移动', hint: 'V', icon: <MousePointer2 size={16} strokeWidth={2} /> },
-  { key: 'hand', label: '平移画布', hint: 'H / 按住空格', icon: <Hand size={16} strokeWidth={2} /> },
-  { key: 'note', label: '便签（临时记录）', hint: 'N', icon: <StickyNote size={16} strokeWidth={2} /> },
-  { key: 'mind', label: '思维导图节点', hint: 'M', icon: <Network size={16} strokeWidth={2} /> },
-  { key: 'pen', label: '画笔（自由画图）', hint: 'P', icon: <PenLine size={16} strokeWidth={2} /> },
-  { key: 'eraser', label: '橡皮（擦除笔迹）', hint: 'E', icon: <Eraser size={16} strokeWidth={2} /> },
+  { key: 'select', label: '选择', hint: 'V', icon: <MousePointer2 size={16} strokeWidth={2} /> },
+  { key: 'hand', label: '平移', hint: 'H / 按住空格', icon: <Hand size={16} strokeWidth={2} /> },
+  { key: 'note', label: '便签', hint: 'N', icon: <StickyNote size={16} strokeWidth={2} /> },
+  { key: 'mind', label: '导图节点', hint: 'M', icon: <Network size={16} strokeWidth={2} /> },
+  { key: 'pen', label: '画笔', hint: 'P', icon: <PenLine size={16} strokeWidth={2} /> },
+  { key: 'eraser', label: '橡皮', hint: 'E', icon: <Eraser size={16} strokeWidth={2} /> },
 ];
 
-const HINTS: Record<BrainstormTool, string> = {
-  select: '拖动空白处平移 · 滚轮平移 · Ctrl+滚轮缩放 · 双击节点编辑 · 选中后 Delete 删除',
-  hand: '按住拖动平移画布',
-  note: '点击画布放置一张便签，直接输入内容',
-  mind: '点击画布放置中心主题；选中节点后按 Tab 或点「子节点」继续展开',
-  pen: '按住拖动自由绘制，松开完成一笔',
-  eraser: '点击或划过笔迹即可擦除',
-};
-
-const TEMPLATES: { key: TemplateKey; title: string; desc: string; tone: string; icon: React.ReactNode }[] = [
-  { key: 'blank', title: '空白画布', desc: '从一张白纸开始，想画就画、想贴就贴', tone: '#8e8e93', icon: <PenLine size={20} strokeWidth={2} /> },
-  { key: 'mind', title: '思维导图', desc: '中心主题 + 四个分支，双击改字、Tab 加子节点', tone: '#0a84ff', icon: <Network size={20} strokeWidth={2} /> },
-  { key: 'notes', title: '便签墙', desc: '四张彩色便签，先把想法临时记下来再整理', tone: '#ff9f0a', icon: <StickyNote size={20} strokeWidth={2} /> },
+const TEMPLATES: { key: TemplateKey; title: string; tone: string; icon: React.ReactNode }[] = [
+  { key: 'blank', title: '空白画布', tone: '#8e8e93', icon: <PenLine size={20} strokeWidth={2} /> },
+  { key: 'mind', title: '思维导图', tone: '#0a84ff', icon: <Network size={20} strokeWidth={2} /> },
+  { key: 'notes', title: '便签墙', tone: '#ff9f0a', icon: <StickyNote size={20} strokeWidth={2} /> },
 ];
 
 function round1(v: number): number {
@@ -1031,7 +1022,6 @@ export default function Brainstorm() {
         <b>
           <NotebookPen size={14} strokeWidth={2} /> 速记
         </b>
-        <span>随画布自动保存</span>
         <button className="icon-btn small" onClick={toggleScratch} aria-label="收起速记" title="收起速记">
           <X size={12} strokeWidth={2.2} />
         </button>
@@ -1040,7 +1030,7 @@ export default function Brainstorm() {
         className="bs-scratch-text"
         value={doc.scratch}
         spellCheck={false}
-        placeholder={'临时记点东西…\n\n· 会议要点\n· 突然想到的点子\n· 要确认的问题\n\n只保存在本机，不用整理格式。'}
+        placeholder="临时记点东西…"
         onChange={(e) => {
           const text = e.target.value;
           applyDoc({ ...docRef.current, scratch: text });
@@ -1049,7 +1039,6 @@ export default function Brainstorm() {
       />
       <div className="bs-scratch-foot">
         <span>{doc.scratch.length} 字</span>
-        <span>方便时再把要点贴到便签上</span>
       </div>
     </aside>
   );
@@ -1180,7 +1169,6 @@ export default function Brainstorm() {
       <header className="module-head">
         <div>
           <h1>头脑风暴</h1>
-          <p className="module-sub">随手涂画、贴便签做临时记录、拉一张思维导图梳理结构 · 都在同一张无限画布上，自动保存在本机</p>
         </div>
         <div className="module-actions">
           <span className="module-count">{metas.length} 张画布</span>
@@ -1237,7 +1225,6 @@ export default function Brainstorm() {
               <BrainCircuit size={44} strokeWidth={1.35} />
             </div>
             <h2>把脑子里的想法倒出来</h2>
-            <p>画图、临时记录、思维导图，都在这张无限画布上完成。不必先想好结构，选一个起点开始：</p>
             <div className="bs-tpl-grid">
               {TEMPLATES.map((t) => (
                 <button
@@ -1249,7 +1236,6 @@ export default function Brainstorm() {
                 >
                   <span className="bs-tpl-icon">{t.icon}</span>
                   <b>{t.title}</b>
-                  <small>{t.desc}</small>
                 </button>
               ))}
             </div>
@@ -1443,9 +1429,6 @@ export default function Brainstorm() {
                   <Workflow size={16} strokeWidth={2} />
                 </button>
               </div>
-
-              {/* 左下：操作提示 */}
-              <div className="bs-hint">{HINTS[activeTool]}</div>
 
               {/* 右下：缩放 */}
               <div className="bs-zoombar bs-overlay" onPointerDown={(e) => e.stopPropagation()}>

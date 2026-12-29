@@ -159,10 +159,7 @@ export default function ProjectModal({ open: isOpen, project, onClose }: Props) 
     <div className="modal-mask" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <form className="modal project-modal" role="dialog" aria-modal="true" aria-label={project ? '编辑项目' : '新建项目'} onSubmit={submit}>
         <div className="modal-head">
-          <div>
-            <h2>{project ? '编辑项目' : '新建项目'}</h2>
-            <p className="modal-sub">{project ? '修改项目信息、阶段与关联文件夹' : '选好项目类型，阶段和字段叫法自动配好；关联文件夹后自动生成导图'}</p>
-          </div>
+          <h2>{project ? '编辑项目' : '新建项目'}</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="关闭">
             <X size={15} strokeWidth={2.2} />
           </button>
@@ -172,7 +169,7 @@ export default function ProjectModal({ open: isOpen, project, onClose }: Props) 
           <div className="form-grid">
             <label className="field span-2">
               <span>项目名称 *</span>
-              <input autoFocus value={form.name} onChange={(e) => setField('name', e.target.value)} placeholder="例如：订单中心 v2.0 重构" />
+              <input autoFocus value={form.name} onChange={(e) => setField('name', e.target.value)} placeholder="项目名称" />
             </label>
 
             <label className="field">
@@ -260,7 +257,7 @@ export default function ProjectModal({ open: isOpen, project, onClose }: Props) 
             </div>
 
             <div className="field span-2">
-              <span>关联文件夹（文件留在原位置，只读取目录结构）</span>
+              <span>关联文件夹</span>
               <div className="folder-list">
                 {form.folders.map((f) => (
                   <div className="folder-row" key={f}>
@@ -273,13 +270,6 @@ export default function ProjectModal({ open: isOpen, project, onClose }: Props) 
                     </button>
                   </div>
                 ))}
-                {form.folders.length === 0 ? (
-                  <div className="folder-empty">
-                    {project
-                      ? '还没有关联文件夹'
-                      : `留空也可以：创建时会自动在安装目录的 projects 下新建「${form.name.trim() || '项目名'}」文件夹，项目资料默认放在这里。`}
-                  </div>
-                ) : null}
                 <button type="button" className="btn ghost small" onClick={pickFolders}>
                   <FolderPlus size={14} strokeWidth={2} /> 添加文件夹
                 </button>
@@ -298,14 +288,13 @@ export default function ProjectModal({ open: isOpen, project, onClose }: Props) 
 
             <label className="field span-2">
               <span>说明</span>
-              <textarea rows={2} value={form.description} onChange={(e) => setField('description', e.target.value)} placeholder="项目目标、范围、里程碑或其他备注" />
+              <textarea rows={2} value={form.description} onChange={(e) => setField('description', e.target.value)} placeholder="项目说明" />
             </label>
           </div>
           {error ? <div className="form-error">{error}</div> : null}
         </div>
 
         <div className="modal-foot">
-          <span className="modal-foot-note">{preset.desc}</span>
           <div className="modal-foot-actions">
             <button type="button" className="btn ghost" onClick={onClose}>
               取消

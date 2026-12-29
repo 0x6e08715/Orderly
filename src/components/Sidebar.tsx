@@ -25,7 +25,6 @@ export default function Sidebar() {
         <span className="sb-name">Orderly</span>
       </div>
 
-      <div className="sb-section">工作区</div>
       <nav className="sb-nav">
         {NAV.map((it) => (
           <button

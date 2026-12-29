@@ -2236,7 +2236,7 @@ textarea:focus-visible {
 }
 .modal-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 18px 20px 10px;
@@ -2374,6 +2374,7 @@ textarea:focus-visible {
   display: flex;
   gap: 8px;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 /* ---------------- settings ---------------- */
@@ -3150,7 +3151,7 @@ textarea:focus-visible {
   max-width: 860px;
 }
 .kb-welcome h2 {
-  margin: 0 0 8px;
+  margin: 0 0 20px;
   font-size: 21px;
   letter-spacing: -0.01em;
 }
@@ -5570,7 +5571,7 @@ textarea:focus-visible {
   overflow-y: auto;
 }
 .bs-welcome h2 {
-  margin: 16px 0 6px;
+  margin: 16px 0 22px;
   font-size: 20px;
   letter-spacing: -0.015em;
 }
@@ -5760,7 +5761,7 @@ textarea:focus-visible {
   padding: 24px 36px 44px;
 }
 .gt-welcome h2 {
-  margin: 16px 0 6px;
+  margin: 16px 0 18px;
   font-size: 20px;
   letter-spacing: -0.015em;
 }
@@ -6569,7 +6570,7 @@ textarea:focus-visible {
   overflow-y: auto;
 }
 .rv-welcome h2 {
-  margin: 16px 0 6px;
+  margin: 16px 0 18px;
   font-size: 20px;
   letter-spacing: -0.015em;
 }

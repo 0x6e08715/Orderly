@@ -3,7 +3,6 @@ import { ClipboardCheck, MessageSquareText, Plus, Save, Trash2 } from 'lucide-re
 import { api, type Project, type Review } from '../api';
 import { useStore } from '../store';
 import { todayYmd } from '../lib/reportDate';
-import { formatUpdated } from '../lib/format';
 
 const KINDS = ['需求评审', '设计评审', '测试评审', '发布评审', '复盘', '其他'];
 const RESULTS = ['待定', '通过', '有条件通过', '不通过'];
@@ -234,12 +233,11 @@ export default function ReviewsView({ project, onChanged }: { project: Project; 
         <button type="button" className="btn primary rv-new" onClick={() => void createNew()} disabled={creating || loading}>
           <Plus size={15} strokeWidth={2.3} /> {creating ? '正在新建…' : '新建评审记录'}
         </button>
-        <div className="rv-side-tip">需求 / 设计 / 测试 / 发布评审与复盘都记在这里：结论、意见与跟进事项，随项目台账一起导出。</div>
         <div className="rv-list">
           {loading ? (
             <div className="rv-list-empty">正在读取评审记录…</div>
           ) : reviews.length === 0 ? (
-            <div className="rv-list-empty">还没有评审记录。点上方「新建评审记录」记下第一次评审。</div>
+            <div className="rv-list-empty">还没有评审记录</div>
           ) : (
             reviews.map((r) => (
               <button key={r.id} type="button" className={`rv-item ${r.id === selectedId ? 'active' : ''}`} onClick={() => selectReview(r)}>
@@ -272,9 +270,8 @@ export default function ReviewsView({ project, onChanged }: { project: Project; 
               <ClipboardCheck size={44} strokeWidth={1.35} />
             </div>
             <h2>还没有评审记录</h2>
-            <p>每次需求评审、设计评审、测试评审、发布评审或复盘，记下时间、参与人、结论与跟进事项；导出项目台账时会一并带上。</p>
             <button type="button" className="btn primary lg" onClick={() => void createNew()} disabled={creating}>
-              <Plus size={16} strokeWidth={2.3} /> 新建第一条评审记录
+              <Plus size={16} strokeWidth={2.3} /> 新建评审记录
             </button>
           </div>
         ) : (
@@ -286,7 +283,7 @@ export default function ReviewsView({ project, onChanged }: { project: Project; 
                 value={draft.title}
                 maxLength={120}
                 onChange={(e) => setField('title', e.target.value)}
-                placeholder="评审主题（例如：支付模块需求评审）"
+                placeholder="评审主题"
               />
               <button type="button" className="btn primary small" onClick={() => void save()} disabled={saving || !dirty}>
                 <Save size={13} strokeWidth={2} /> {saving ? '保存中…' : dirty ? '保存' : '已保存'}
@@ -335,7 +332,7 @@ export default function ReviewsView({ project, onChanged }: { project: Project; 
                   <input
                     value={draft.attendees}
                     onChange={(e) => setField('attendees', e.target.value)}
-                    placeholder="多个参与人用顿号或逗号分隔"
+                    placeholder="张三、李四"
                   />
                 </label>
                 <label className="field rv-span-2">
@@ -343,7 +340,7 @@ export default function ReviewsView({ project, onChanged }: { project: Project; 
                   <input
                     value={draft.target}
                     onChange={(e) => setField('target', e.target.value)}
-                    placeholder="例如：《需求规格说明书》v2.0 / 支付模块 迭代 3"
+                    placeholder="如：《需求规格说明书》v2.0"
                   />
                 </label>
               </div>
@@ -354,7 +351,7 @@ export default function ReviewsView({ project, onChanged }: { project: Project; 
                   rows={7}
                   value={draft.notes}
                   onChange={(e) => setField('notes', e.target.value)}
-                  placeholder={'记录评审中提出的意见、问题与风险，一行一条：\n1. 退款流程缺少异常处理分支\n2. 超时重试策略需与运维确认'}
+                  placeholder="一行一条"
                 />
               </label>
 
@@ -364,16 +361,13 @@ export default function ReviewsView({ project, onChanged }: { project: Project; 
                   rows={5}
                   value={draft.actions}
                   onChange={(e) => setField('actions', e.target.value)}
-                  placeholder={'评审后的待办、责任人与完成时间，一行一条：\n- 补充退款异常流程 — 张三 — 1/8 前'}
+                  placeholder="一行一条"
                 />
               </label>
             </div>
 
             <div className="rv-status">
               <span className={dirty ? 'dirty' : ''}>{dirty ? '● 有未保存的修改' : '已保存'}</span>
-              <span>
-                Ctrl + S 保存 · 最近更新 {formatUpdated(selected.updatedAt) || selected.updatedAt}
-              </span>
             </div>
           </>
         )}

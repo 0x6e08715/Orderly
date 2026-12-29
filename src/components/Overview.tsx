@@ -476,8 +476,7 @@ export default function Overview() {
   const d = derived;
   const totalProjects = d.projects.length;
   const todayFull = `${today.slice(0, 4)} 年 ${Number(today.slice(5, 7))} 月 ${Number(today.slice(8, 10))} 日 ${weekdayLabel(today)}`;
-  const schedHasFoot = d.upcomingCount > 5 || d.overdueTasks > 0;
-  const schedShown = d.schedule.slice(0, schedHasFoot ? 4 : 5);
+  const schedShown = d.schedule.slice(0, 4);
   /** 隐藏项目名称时改用「项目 A / 项目 B…」代称（投屏 / 录屏演示时保护项目名） */
   const nameOf = (p: Project): string => (hideNames ? d.aliasOf.get(p.id) ?? '项目' : p.name);
 
@@ -571,7 +570,7 @@ export default function Overview() {
       icon: <BrainCircuit size={19} strokeWidth={1.9} />,
       count: d.boards,
       unit: '张画布',
-      sub: '便签 · 导图 · 画笔',
+      sub: data?.boards[0] ? `最近：${formatUpdated(data.boards[0].updatedAt)}` : '暂无画布',
       onClick: () => setModule('brainstorm'),
     },
     {
@@ -601,7 +600,7 @@ export default function Overview() {
       icon: <BookOpen size={19} strokeWidth={1.9} />,
       count: d.kbPages,
       unit: '篇页面',
-      sub: 'Markdown · 历史版本',
+      sub: data?.kb[0] ? `最近：${formatUpdated(data.kb[0].updatedAt)}` : '暂无页面',
       onClick: () => setModule('knowledge'),
     },
     {
@@ -621,7 +620,7 @@ export default function Overview() {
       icon: <ClipboardCheck size={19} strokeWidth={1.9} />,
       count: d.reviews.length,
       unit: '条记录',
-      sub: d.reviews[0] ? `最近：${d.reviews[0].review.reviewDate}` : '按项目记录评审',
+      sub: d.reviews[0] ? `最近：${d.reviews[0].review.reviewDate}` : '暂无记录',
       onClick: () => {
         const target = d.reviews[0]?.project ?? d.projects[0];
         if (target) goProject(target, 'reviews');
@@ -641,14 +640,11 @@ export default function Overview() {
       <div className="ov-inner">
         <header className="ov-head" style={{ ['--i' as string]: 0 }}>
           <div className="ov-head-main">
-            <div className="ov-kicker">
-              <Sparkles size={13} strokeWidth={2} /> OVERVIEW · 本地总览
-            </div>
             <h1>
               {greetingText()}，这是你的<span className="ov-grad-text">项目总览</span>
             </h1>
             <p className="ov-sub">
-              {todayFull} · {totalProjects} 个项目 · {d.openTodos.length} 条待办未完成 · 全部数据只保存在本机
+              {todayFull} · {totalProjects} 个项目 · {d.openTodos.length} 条待办未完成
             </p>
           </div>
           <div className="ov-head-actions">
@@ -724,7 +720,6 @@ export default function Overview() {
                     <FolderKanban size={22} strokeWidth={1.7} />
                   </div>
                   <b>还没有项目</b>
-                  <p>新建一个软件项目，关联项目文件夹后，思维导图、甘特图、评审与汇报都会汇总到这里。</p>
                   <button type="button" className="btn primary small" onClick={newProject}>
                     <Plus size={14} strokeWidth={2.4} /> 新建第一个项目
                   </button>
@@ -789,7 +784,6 @@ export default function Overview() {
                     <NotebookPen size={22} strokeWidth={1.7} />
                   </div>
                   <b>还没有可以打卡的项目</b>
-                  <p>新建项目后，这里会显示每个项目今日日报、本周周报的填写情况，点一下就能去写或补写。</p>
                 </div>
               ) : (
                 <div className="ov-check-list">
@@ -827,9 +821,6 @@ export default function Overview() {
                   })}
                 </div>
               )}
-              <div className="ov-card-foot">
-                点未写的标签直接去写；想补之前的，进入项目「日报周报」→「补写往日 / 往期」
-              </div>
             </section>
           </div>
 
@@ -854,7 +845,6 @@ export default function Overview() {
                     <Check size={22} strokeWidth={2.2} />
                   </div>
                   <b>{d.doneTodos > 0 ? '待办全部完成' : '还没有待办'}</b>
-                  <p>{d.doneTodos > 0 ? `已经完成 ${d.doneTodos} 条，去待办里添加新的计划吧。` : '把接下来要做的事记成待办，到期和逾期会在这里提醒你。'}</p>
                   <button type="button" className="btn ghost small" onClick={() => setModule('todos')}>
                     <Plus size={14} strokeWidth={2.2} /> 去添加待办
                   </button>
@@ -936,7 +926,6 @@ export default function Overview() {
                     <CalendarClock size={22} strokeWidth={1.7} />
                   </div>
                   <b>近期没有排期</b>
-                  <p>未来 14 天没有要开始或截止的任务；去甘特图给项目排个期吧。</p>
                   <button type="button" className="btn ghost small" onClick={() => setModule('gantt')}>
                     打开甘特图
                   </button>
@@ -975,12 +964,6 @@ export default function Overview() {
                     </button>
                   ))}
                 </div>
-                {schedHasFoot ? (
-                  <div className="ov-card-foot ov-foot-inline">
-                    {d.overdueTasks > 0 ? <span className="ov-warn-text">有 {d.overdueTasks} 个任务已逾期</span> : null}
-                    {d.upcomingCount > 5 ? <span>未来 14 天共 {d.upcomingCount} 项排期</span> : null}
-                  </div>
-                ) : null}
                 </>
               )}
             </section>
@@ -1003,7 +986,6 @@ export default function Overview() {
                     <ClipboardCheck size={22} strokeWidth={1.7} />
                   </div>
                   <b>暂无评审记录</b>
-                  <p>进入项目「评审记录」页签，记录需求、设计、测试、发布评审的结论与跟进事项。</p>
                   {d.projects[0] ? (
                     <button type="button" className="btn ghost small" onClick={() => goProject(d.projects[0], 'reviews')}>
                       去记录评审
@@ -1080,14 +1062,13 @@ export default function Overview() {
                   </div>
                 ))}
               </div>
-              {d.trendTodos === 0 && d.trendReports === 0 ? <div className="ov-card-foot">最近 7 天还没有完成待办或写日报，从今天开始记录吧。</div> : null}
             </section>
           </div>
 
           {/* 模块入口 */}
           <div className="ov-cell span-7" style={{ ['--i' as string]: 12 }}>
             <section className="ov-card ov-glass">
-              <CardHead icon={<Sparkles size={16} strokeWidth={2} />} title="模块入口" extra="点击直达" />
+              <CardHead icon={<Sparkles size={16} strokeWidth={2} />} title="模块入口" />
               <div className="ov-mod-grid">
                 {modules.map((m, i) => (
                   <button
