@@ -162,8 +162,9 @@ export default function Workspace() {
     }
   };
 
-  const openReports = (kind?: 'daily' | 'weekly') => {
+  const openReports = (kind?: 'daily' | 'weekly', backfill = false) => {
     if (kind) setReportRequest({ kind, nonce: Date.now() });
+    else if (backfill) setReportRequest({ backfill: true, nonce: Date.now() });
     setWorkspaceView('reports');
   };
 
@@ -603,6 +604,14 @@ export default function Workspace() {
               <button className="rp-mini-row" onClick={() => openReports('weekly')} title="打开或新建本周的周报">
                 <span className="rp-mini-title">本周周报</span>
                 <span className={`rp-chip ${reportSummary.weekWeekly ? 'ok' : ''}`}>{reportSummary.weekWeekly ? '已写' : '未写'}</span>
+              </button>
+              <button
+                className="rp-mini-row"
+                onClick={() => openReports(undefined, true)}
+                title="之前没写的日报或周报，选过去的日期或周补写"
+              >
+                <span className="rp-mini-title">补写往日 / 往期</span>
+                <span className="rp-chip">去补写</span>
               </button>
             </div>
           </section>
