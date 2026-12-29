@@ -139,8 +139,8 @@ fn main() {
 
     let postmortem = "# 排障复盘：支付回调超时\n\n## 故障概述\n- 发生时间：2026-12-10 14:22\n- 发现方式：监控告警（回调失败率 > 5%）\n- 影响范围：约 3% 的支付订单延迟发货，无资损\n- 恢复时间：14:58\n- 故障等级：P2\n\n## 时间线\n1. 14:22 告警触发，回调失败率 8.3%\n2. 14:30 定位到下游网关连接池耗尽\n3. 14:41 回滚回调重试配置\n4. 14:58 失败率恢复正常，补偿任务处理积压 412 条\n\n## 根因分析\n回调重试线程与业务线程共用同一个连接池，高峰期重试风暴把连接池打满。\n\n## 改进措施\n- [x] 回调和业务连接池隔离\n- [ ] 重试增加指数退避与上限\n- [ ] 增加回调积压监控告警\n- [ ] 压测场景补充「网关超时 + 重试风暴」\n\n> 相关项目：订单中心 v2.0 重构 · 相关文档 @接口文档-支付回调.md\n";
 
-    let _ = modules::kb_create(&conn, "发布检查清单：订单中心 v2.0", "🚀", release_checklist);
-    let _ = modules::kb_create(&conn, "排障复盘：支付回调超时", "🛠️", postmortem);
+    let _ = modules::kb_create(&conn, "发布检查清单：订单中心 v2.0", "rocket", release_checklist);
+    let _ = modules::kb_create(&conn, "排障复盘：支付回调超时", "wrench", postmortem);
 
     // ---------- 5) demo todos ----------
     let today = Local::now().date_naive();

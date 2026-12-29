@@ -1,6 +1,6 @@
 # 更新日志
 
-> Orderly 完整版本记录（0.1 → 0.14.1）。各版本安装包与便携版见 [GitHub Releases](https://github.com/0x6e08715/Orderly/releases)。
+> Orderly 完整版本记录（0.1 → 0.15.0）。各版本安装包与便携版见 [GitHub Releases](https://github.com/0x6e08715/Orderly/releases)。
 
 ## 版本记录
 
@@ -164,3 +164,11 @@
 - [x] 仓库根目录新增 `LICENSE`（MIT License，Copyright © 2026 Orderly Contributors）
 - [x] README 顶部徽章与导航新增 MIT License；新增「许可证」章节（权限、保留声明、免责声明与 Lucide ISC 说明）；目录结构补充 `LICENSE`
 - [x] `package.json` 与 `src-tauri/Cargo.toml` 补充 `license: MIT` 元数据；当前版本号更新至 `v0.14.1`
+
+### 0.15.0 — 知识库页面图标改用 Lucide 矢量图标
+- [x] 新增 `src/components/KbIcon.tsx`：30 个 Lucide 矢量图标（页面 / 笔记 / 草稿 / 手册 / 清单 / 记录 / 发布 / 排障 / 修复 / 风险 / 灵感 / 目标 / 里程碑 / 路线 / 指南 / 架构 / 技术 / 缺陷 / 规范 / 数据 / 流程 / 团队 / 计划 / 重点 / 置顶 / 收藏 / 票据 / 会议 / 汇报 / 项目），每个配语义色调（蓝 / 紫 / 橙 / 绿 / 青 / 粉 / 红 / 琥珀 / 靛蓝）
+- [x] 知识库侧栏页面图标、模板卡片图标改为带色调的矢量图标底座（28px / 42px 圆角图标砖），选中项与悬浮带光晕与缩放动效
+- [x] 工具栏 emoji 下拉替换为玻璃图标按钮 + 6×5 图标选择浮层（`aria-haspopup` / `role="listbox"` / `option`，支持点击外部与 Esc 关闭、当前图标高亮、title / aria-label 标签）
+- [x] 兼容旧数据：数据库里原先保存的 emoji 图标（📄 📝 📚 💡 🔧 📐 ⚠️ 🧭 📌 ⭐️ 🏗️ 🧾 🚀 🛠️ 等）在读取与渲染时自动映射为对应矢量图标，不修改已有数据；保存时写入新图标 key
+- [x] `seed_demo.rs` 新页面图标同步改为 `rocket` / `wrench`；README 功能亮点与目录结构补充说明
+- [x] 实测：知识库两篇已有页面（旧 emoji 数据）正确显示矢量图标；图标选择器打开 / 选择 / 未保存修改标记 / 刷新丢弃均正常；深浅主题正常；`tsc + vite`、`cargo test` 18 项通过

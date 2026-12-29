@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Plus, Search, X } from 'lucide-react';
+import { ChevronDown, Plus, Search, X } from 'lucide-react';
 import { api, type KbPage, type KbVersion } from '../api';
 import { useStore } from '../store';
 import { renderMarkdown, plainSnippet } from '../lib/markdown';
 import { formatUpdated } from '../lib/format';
+import KbIcon, { DEFAULT_KB_ICON, KB_ICONS, kbIconDef, normalizeKbIcon } from './KbIcon';
 
 interface Template {
   icon: string;
@@ -14,41 +15,39 @@ interface Template {
 
 const TEMPLATES: Template[] = [
   {
-    icon: '📝',
+    icon: 'notebook-pen',
     title: '会议纪要',
     desc: '需求评审、站会、复盘会的结论与待办',
     content:
       '# 会议纪要\n\n- 时间：\n- 参会人：\n- 主题：\n- 记录人：\n\n## 议题与结论\n1. \n\n## 待办\n- [ ] 事项 — 负责人 — 截止日期\n',
   },
   {
-    icon: '🚀',
+    icon: 'rocket',
     title: '发布检查清单',
     desc: '发版前、发布中、发布后逐项确认',
     content:
       '# 发布检查清单\n\n- 版本号：v\n- 发布窗口：\n- 发布负责人：\n- 回滚负责人：\n\n## 发布前\n- [ ] 代码冻结，发布分支合并完成\n- [ ] 单元测试、集成测试、回归测试通过\n- [ ] 数据库变更脚本已评审并备份\n- [ ] 配置项、密钥、开关已核对\n- [ ] 回滚方案与回滚脚本确认\n- [ ] 发布说明已同步相关方\n\n## 发布中\n- [ ] 灰度发布，观察监控与日志\n- [ ] 核心链路冒烟测试通过\n\n## 发布后\n- [ ] 全量发布\n- [ ] 线上指标观察 30 分钟以上\n- [ ] 关闭相关需求单与工单\n- [ ] 更新版本记录\n',
   },
   {
-    icon: '🛠️',
+    icon: 'wrench',
     title: '排障复盘',
     desc: '线上故障的时间线、根因与改进措施',
     content:
       '# 排障复盘\n\n## 故障概述\n- 发生时间：\n- 发现方式：监控告警 / 用户反馈\n- 影响范围：\n- 恢复时间：\n- 故障等级：P1 / P2 / P3\n\n## 时间线\n1. \n\n## 根因分析\n\n## 处理过程\n\n## 改进措施\n- [ ] 监控 / 告警补充\n- [ ] 代码 / 配置修复\n- [ ] 文档与预案更新\n',
   },
   {
-    icon: '⚠️',
+    icon: 'triangle-alert',
     title: '踩过的坑',
     desc: '现象、原因、解决办法和以后怎么避免',
     content: '# 踩过的坑\n\n## 现象\n\n## 原因\n\n## 解决办法\n\n## 以后怎么避免\n- \n',
   },
   {
-    icon: '📄',
+    icon: 'file-text',
     title: '空白页面',
     desc: '从一张白纸开始写',
     content: '',
   },
 ];
-
-const ICONS = ['📄', '📝', '📚', '💡', '🔧', '📐', '⚠️', '🧭', '📌', '⭐️', '🏗️', '🧾'];
 
 export default function Knowledge() {
   const showToast = useStore((s) => s.showToast);
@@ -59,20 +58,22 @@ export default function Knowledge() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const [title, setTitle] = useState('');
-  const [icon, setIcon] = useState('📄');
+  const [icon, setIcon] = useState(DEFAULT_KB_ICON);
   const [content, setContent] = useState('');
   const [mode, setMode] = useState<'edit' | 'preview'>('preview');
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [iconOpen, setIconOpen] = useState(false);
 
   const [showVersions, setShowVersions] = useState(false);
   const [versions, setVersions] = useState<KbVersion[]>([]);
 
   const selected = useMemo(() => pages.find((p) => p.id === selectedId) ?? null, [pages, selectedId]);
 
-  const dirty = selected ? selected.title !== title.trim() || selected.icon !== icon || selected.content !== content : false;
+  const dirty = selected ? selected.title !== title.trim() || normalizeKbIcon(selected.icon) !== icon || selected.content !== content : false;
 
   const searchRef = useRef<HTMLInputElement>(null);
+  const iconPopRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onFocus = () => searchRef.current?.focus();
@@ -80,15 +81,32 @@ export default function Knowledge() {
     return () => window.removeEventListener('orderly:focus-search', onFocus);
   }, []);
 
+  useEffect(() => {
+    if (!iconOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (iconPopRef.current && !iconPopRef.current.contains(e.target as Node)) setIconOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIconOpen(false);
+    };
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [iconOpen]);
+
   const loadPage = (p: KbPage) => {
     setSelectedId(p.id);
     setTitle(p.title);
-    setIcon(p.icon || '📄');
+    setIcon(normalizeKbIcon(p.icon));
     setContent(p.content);
     setMode(p.content.trim() ? 'preview' : 'edit');
     setShowVersions(false);
     setVersions([]);
     setConfirmDelete(false);
+    setIconOpen(false);
   };
 
   useEffect(() => {
@@ -121,7 +139,7 @@ export default function Knowledge() {
       setPages((prev) => [page, ...prev]);
       setSelectedId(page.id);
       setTitle(page.title);
-      setIcon(page.icon);
+      setIcon(normalizeKbIcon(page.icon));
       setContent(page.content);
       setMode('edit');
       setShowVersions(false);
@@ -208,7 +226,7 @@ export default function Knowledge() {
       else {
         setSelectedId(null);
         setTitle('');
-        setIcon('📄');
+        setIcon(DEFAULT_KB_ICON);
         setContent('');
       }
       showToast(`已删除页面「${selected.title}」`);
@@ -252,7 +270,9 @@ export default function Knowledge() {
             ) : (
               filtered.map((p) => (
                 <button key={p.id} className={`kb-item ${p.id === selectedId ? 'active' : ''}`} onClick={() => selectPage(p)}>
-                  <span className="kb-item-icon">{p.icon || '📄'}</span>
+                  <span className="kb-item-icon" style={{ ['--ic' as string]: kbIconDef(p.icon).tone }}>
+                    <KbIcon icon={p.icon} size={16} strokeWidth={2} />
+                  </span>
                   <span className="kb-item-main">
                     <span className="kb-item-title">
                       {p.title}
@@ -284,7 +304,9 @@ export default function Knowledge() {
               <div className="kb-tpl-grid">
                 {TEMPLATES.map((t) => (
                   <button key={t.title} className="kb-tpl-card" onClick={() => void createFromTemplate(t)}>
-                    <span className="kb-tpl-icon">{t.icon}</span>
+                    <span className="kb-tpl-icon" style={{ ['--ic' as string]: kbIconDef(t.icon).tone }}>
+                      <KbIcon icon={t.icon} size={21} strokeWidth={1.9} />
+                    </span>
                     <b>{t.title}</b>
                   </button>
                 ))}
@@ -293,13 +315,48 @@ export default function Knowledge() {
           ) : (
             <>
               <div className="kb-toolbar">
-                <select className="kb-icon-select" value={icon} onChange={(e) => setIcon(e.target.value)} title="页面图标">
-                  {Array.from(new Set([icon, ...ICONS])).map((ic) => (
-                    <option key={ic} value={ic}>
-                      {ic}
-                    </option>
-                  ))}
-                </select>
+                <div className="kb-icon-wrap" ref={iconPopRef}>
+                  <button
+                    type="button"
+                    className={`kb-icon-btn ${iconOpen ? 'open' : ''}`}
+                    style={{ ['--ic' as string]: kbIconDef(icon).tone }}
+                    onClick={() => setIconOpen((o) => !o)}
+                    title={`页面图标 · ${kbIconDef(icon).label}`}
+                    aria-label="选择页面图标"
+                    aria-haspopup="listbox"
+                    aria-expanded={iconOpen}
+                  >
+                    <span className="kb-icon-btn-glyph">
+                      <KbIcon icon={icon} size={16} strokeWidth={2.1} />
+                    </span>
+                    <ChevronDown size={12} strokeWidth={2.4} className="kb-icon-chev" />
+                  </button>
+                  {iconOpen ? (
+                    <div className="kb-icon-pop" role="listbox" aria-label="页面图标">
+                      {KB_ICONS.map((it) => {
+                        const Glyph = it.Icon;
+                        return (
+                          <button
+                            key={it.key}
+                            type="button"
+                            role="option"
+                            aria-selected={icon === it.key}
+                            aria-label={it.label}
+                            title={it.label}
+                            className={`kb-icon-opt ${icon === it.key ? 'active' : ''}`}
+                            style={{ ['--ic' as string]: it.tone }}
+                            onClick={() => {
+                              setIcon(it.key);
+                              setIconOpen(false);
+                            }}
+                          >
+                            <Glyph size={17} strokeWidth={2} aria-hidden="true" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </div>
                 <input
                   className="kb-title-input"
                   value={title}
