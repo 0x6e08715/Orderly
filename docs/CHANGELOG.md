@@ -1,6 +1,6 @@
 # 更新日志
 
-> Orderly 完整版本记录（0.1 → 0.14.0）。各版本安装包与便携版见 [GitHub Releases](https://github.com/0x6e08715/Orderly/releases)。
+> Orderly 完整版本记录（0.1 → 0.14.1）。各版本安装包与便携版见 [GitHub Releases](https://github.com/0x6e08715/Orderly/releases)。
 
 ## 版本记录
 
@@ -159,3 +159,8 @@
 - [x] **动效一致**：卡片 / 列表 / 模板 / 空状态沿用 `ovRise` 错峰入场（0.45–0.55s，55–65ms 间隔）；空状态图标 `ovFloat` 缓慢漂浮；进度条 / 任务条 / 里程碑沿用 `ovBarGrowX` 与光晕；完整保留 `prefers-reduced-motion`（全部动画自动关闭）、`prefers-reduced-transparency`（关闭毛玻璃并回退实色表面、隐藏极光）与 `forced-colors`（渐变文字回退为系统文字色）
 - [x] **README 截图**：总览、隐藏项目名总览、首页、日报周报、评审记录、甘特图、头脑风暴、资料库、项目导图 9 张截图按新主题重拍；深色 / 浅色主题、空状态与有数据状态实测正常；临时演示数据已清理
 - [x] 实测：`tsc + vite` 构建通过，`cargo test` 18 项通过，总览 1440×900 一屏无滚动保持正常
+
+### 0.14.1 — README 许可证
+- [x] 仓库根目录新增 `LICENSE`（MIT License，Copyright © 2026 Orderly Contributors）
+- [x] README 顶部徽章与导航新增 MIT License；新增「许可证」章节（权限、保留声明、免责声明与 Lucide ISC 说明）；目录结构补充 `LICENSE`
+- [x] `package.json` 与 `src-tauri/Cargo.toml` 补充 `license: MIT` 元数据；当前版本号更新至 `v0.14.1`

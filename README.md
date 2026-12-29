@@ -14,6 +14,7 @@
   <a href="https://tauri.app"><img src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&amp;logo=tauri&amp;logoColor=white" alt="Tauri 2" /></a>
   <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/Rust-stable-B7410E?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust" /></a>
   <a href="https://react.dev"><img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&amp;logo=react&amp;logoColor=black" alt="React 19" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-34c759?style=flat-square" alt="MIT License" /></a>
 </p>
 
 <p>
@@ -22,7 +23,8 @@
   <a href="#界面截图">界面截图</a> ·
   <a href="#快捷键">快捷键</a> ·
   <a href="#开发与构建">开发</a> ·
-  <a href="docs/CHANGELOG.md">更新日志</a>
+  <a href="docs/CHANGELOG.md">更新日志</a> ·
+  <a href="#许可证">许可证</a>
 </p>
 
 </div>
@@ -105,7 +107,7 @@
 
 ## 下载与安装
 
-前往 **[GitHub Releases](https://github.com/0x6e08715/Orderly/releases/latest)** 下载最新版本（当前 `v0.14.0`）：
+前往 **[GitHub Releases](https://github.com/0x6e08715/Orderly/releases/latest)** 下载最新版本（当前 `v0.14.1`）：
 
 | 文件 | 说明 |
 | --- | --- |
@@ -215,9 +217,10 @@ src-tauri/                  Rust 后端
   icons/                    应用图标（SVG 源 + 全尺寸 ico / icns / png）
   examples/                 seed_demo / scan_demo 辅助程序
 docs/
-  CHANGELOG.md              完整版本记录（0.1 → 0.9.0）
+  CHANGELOG.md              完整版本记录（0.1 → 0.14.1）
   DELIVERY.md               交付清单与交付记录
   screenshots/              README 截图
+LICENSE                     MIT 许可证
 scripts/make-app-icon.mjs   应用图标生成脚本
 ```
 
@@ -239,7 +242,8 @@ scripts/make-app-icon.mjs   应用图标生成脚本
 
 | 版本 | 主要内容 |
 | --- | --- |
-| **v0.14.0** | 全站统一主题与动效：极光背景、玻璃材质卡片 / 侧栏 / 弹窗、渐变标题、首页数字滚动与卡片悬浮入场，README 截图重拍 |
+| **v0.14.1** | README 新增许可证章节与 MIT 徽章，仓库补充 MIT `LICENSE` 与许可证元数据 |
+| v0.14.0 | 全站统一主题与动效：极光背景、玻璃材质卡片 / 侧栏 / 弹窗、渐变标题、首页数字滚动与卡片悬浮入场，README 截图重拍 |
 | v0.13.0 | 界面去噪：移除不必要的辅助标签与说明（页头副标题、空状态解释、侧栏 / 弹窗 / 表单提示文案），重拍全部界面截图 |
 | v0.12.0 | 总览小眼睛隐藏项目名称（项目 A / 项目 B 代称）；README 更新总览与日报周报截图 |
 | v0.11.0 | 启动首屏「总览」大屏：Apple 玻璃质感、KPI / 项目 / 待办 / 汇报打卡 / 排期 / 评审 / 趋势 / 模块入口与组件动画 |
@@ -260,6 +264,16 @@ scripts/make-app-icon.mjs   应用图标生成脚本
 
 - [ ] 局域网快传、MCP 智能体
 - [ ] 资料库存档与来源文件的双向同步
+
+## 许可证
+
+本项目基于 **[MIT License](LICENSE)** 开源，Copyright © 2026 Orderly Contributors。
+
+- 可自由使用、复制、修改、合并、发布、分发、再许可和销售本软件的副本
+- 需保留版权声明与许可声明
+- 软件按「现状」提供，不附带任何明示或暗示的担保
+
+图标库 [Lucide](https://lucide.dev) 采用 ISC License；其余第三方依赖遵循各自许可证。
 
 ## 致谢
 

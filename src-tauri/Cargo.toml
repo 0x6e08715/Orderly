@@ -1,8 +1,9 @@
 [package]
 name = "orderly"
-version = "0.14.0"
+version = "0.14.1"
 description = "Orderly - local-first project mind-map & file workspace"
 authors = ["Orderly"]
+license = "MIT"
 edition = "2021"
 
 [lib]
