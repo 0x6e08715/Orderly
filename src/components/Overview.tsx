@@ -10,6 +10,8 @@ import {
   ChevronRight,
   CircleAlert,
   ClipboardCheck,
+  Eye,
+  EyeOff,
   Flag,
   FolderKanban,
   Library,
@@ -124,17 +126,48 @@ function CountUp({ value }: { value: number }) {
   return <>{useCountUp(value)}</>;
 }
 
-function CardHead({ icon, title, extra }: { icon: React.ReactNode; title: string; extra?: React.ReactNode }) {
+interface CardHeadProps {
+  icon: React.ReactNode;
+  title: string;
+  extra?: React.ReactNode;
+  /** 显示「隐藏项目名称」小眼睛按钮 */
+  eye?: boolean;
+  hideNames?: boolean;
+  onEye?: () => void;
+}
+
+function CardHead({ icon, title, extra, eye, hideNames, onEye }: CardHeadProps) {
   return (
     <div className="ov-card-head">
       <h3>
         {icon}
         <span>{title}</span>
       </h3>
-      {extra ? <span className="ov-card-extra">{extra}</span> : null}
+      <div className="ov-card-tools">
+        {extra ? <span className="ov-card-extra">{extra}</span> : null}
+        {eye ? (
+          <button
+            type="button"
+            className={`ov-eye-mini ${hideNames ? 'active' : ''}`}
+            onClick={onEye}
+            title={hideNames ? '显示项目名称' : '隐藏项目名称（总览所有卡片同步）'}
+            aria-label={hideNames ? '显示项目名称' : '隐藏项目名称'}
+            aria-pressed={!!hideNames}
+          >
+            {hideNames ? <EyeOff size={14} strokeWidth={2} /> : <Eye size={14} strokeWidth={2} />}
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }
+
+/** 隐藏项目名称时使用的代称：项目 A / 项目 B / … */
+function projectAlias(index: number): string {
+  return index < 26 ? `项目 ${String.fromCharCode(65 + index)}` : `项目 ${index + 1}`;
+}
+
+const HIDE_NAMES_KEY = 'orderly.overview.hideNames';
 
 export default function Overview() {
   const setModule = useStore((s) => s.setModule);
@@ -145,6 +178,24 @@ export default function Overview() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [checking, setChecking] = useState<Set<string>>(new Set());
+  const [hideNames, setHideNames] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(HIDE_NAMES_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleHideNames = () => {
+    setHideNames((v) => {
+      const next = !v;
+      try {
+        localStorage.setItem(HIDE_NAMES_KEY, next ? '1' : '0');
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
   const aliveRef = useRef(true);
 
   const load = useCallback(async (silent = false) => {
@@ -326,9 +377,12 @@ export default function Overview() {
       (a, b) => b.review.reviewDate.localeCompare(a.review.reviewDate) || b.review.createdAt.localeCompare(a.review.createdAt),
     );
 
+    const aliasOf = new Map(projects.map((p, i) => [p.id, projectAlias(i)]));
+
     return {
       projects,
       projectName,
+      aliasOf,
       archived,
       active,
       avgProgress,
@@ -424,6 +478,8 @@ export default function Overview() {
   const todayFull = `${today.slice(0, 4)} 年 ${Number(today.slice(5, 7))} 月 ${Number(today.slice(8, 10))} 日 ${weekdayLabel(today)}`;
   const schedHasFoot = d.upcomingCount > 5 || d.overdueTasks > 0;
   const schedShown = d.schedule.slice(0, schedHasFoot ? 4 : 5);
+  /** 隐藏项目名称时改用「项目 A / 项目 B…」代称（投屏 / 录屏演示时保护项目名） */
+  const nameOf = (p: Project): string => (hideNames ? d.aliasOf.get(p.id) ?? '项目' : p.name);
 
   const kpis: {
     key: string;
@@ -596,6 +652,16 @@ export default function Overview() {
             </p>
           </div>
           <div className="ov-head-actions">
+            <button
+              type="button"
+              className={`ov-eye-btn ${hideNames ? 'active' : ''}`}
+              onClick={toggleHideNames}
+              title={hideNames ? '显示项目名称' : '隐藏项目名称：把总览里的项目名替换为「项目 A / 项目 B…」，适合投屏 / 录屏'}
+              aria-pressed={hideNames}
+            >
+              {hideNames ? <EyeOff size={15} strokeWidth={2} /> : <Eye size={15} strokeWidth={2} />}
+              <span>{hideNames ? '已隐藏项目名称' : '隐藏项目名称'}</span>
+            </button>
             <button type="button" className="btn ov-ghost-btn" onClick={() => void load(true)} disabled={refreshing} title="刷新总览（Ctrl + R）">
               <RefreshCw size={15} strokeWidth={2} className={refreshing ? 'spin' : ''} /> 刷新
             </button>
@@ -648,6 +714,9 @@ export default function Overview() {
                     <span className="ov-count-pill">{d.active}</span> 进行中
                   </>
                 }
+                eye
+                hideNames={hideNames}
+                onEye={toggleHideNames}
               />
               {d.projects.length === 0 ? (
                 <div className="ov-empty">
@@ -672,12 +741,12 @@ export default function Overview() {
                         className="ov-proj-row"
                         style={{ ['--pc' as string]: p.color || preset.color || '#007aff', ['--d' as string]: `${idx * 65}ms` }}
                         onClick={() => goProject(p)}
-                        title={`打开项目「${p.name}」`}
+                        title={`打开项目「${nameOf(p)}」`}
                       >
                         <span className="ov-proj-bullet" />
                         <span className="ov-proj-main">
                           <span className="ov-proj-top">
-                            <b>{p.name}</b>
+                            <b>{nameOf(p)}</b>
                             <em className="ov-proj-stage">{p.status || '未设置状态'}</em>
                           </span>
                           <span className="ov-proj-meta">
@@ -710,6 +779,9 @@ export default function Overview() {
                     </>
                   ) : null
                 }
+                eye
+                hideNames={hideNames}
+                onEye={toggleHideNames}
               />
               {d.projects.length === 0 ? (
                 <div className="ov-empty">
@@ -726,9 +798,9 @@ export default function Overview() {
                     const hasWeekly = d.weekWeekly.has(p.id);
                     return (
                       <div key={p.id} className="ov-check-row" style={{ ['--pc' as string]: p.color || '#007aff' }}>
-                        <button type="button" className="ov-check-name" onClick={() => goProject(p, 'reports')} title={`打开「${p.name}」的日报周报`}>
+                        <button type="button" className="ov-check-name" onClick={() => goProject(p, 'reports')} title={`打开「${nameOf(p)}」的日报周报`}>
                           <i />
-                          <span>{p.name}</span>
+                          <span>{nameOf(p)}</span>
                         </button>
                         <div className="ov-check-pills">
                           <button
@@ -772,6 +844,9 @@ export default function Overview() {
                     全部待办 <ArrowUpRight size={13} strokeWidth={2.2} />
                   </button>
                 }
+                eye
+                hideNames={hideNames}
+                onEye={toggleHideNames}
               />
               {d.openTodos.length === 0 ? (
                 <div className="ov-empty ov-empty-slim">
@@ -805,7 +880,11 @@ export default function Overview() {
                         dueLabel = `${mdShort(t.dueDate)} 到期`;
                       }
                     }
-                    const pname = d.projectName.get(t.projectId);
+                    const pname = t.projectId
+                      ? hideNames
+                        ? d.aliasOf.get(t.projectId) ?? '项目'
+                        : d.projectName.get(t.projectId)
+                      : undefined;
                     return (
                       <div key={t.id} className={`ov-todo-row ${isChecking ? 'is-checking' : ''}`}>
                         <button
@@ -847,6 +926,9 @@ export default function Overview() {
                     甘特图 <ArrowUpRight size={13} strokeWidth={2.2} />
                   </button>
                 }
+                eye
+                hideNames={hideNames}
+                onEye={toggleHideNames}
               />
               {d.schedule.length === 0 ? (
                 <div className="ov-empty ov-empty-slim">
@@ -868,7 +950,7 @@ export default function Overview() {
                       type="button"
                       className={`ov-sched-row kind-${item.kind}`}
                       onClick={() => setModule('gantt')}
-                      title={`${item.project.name} · ${item.title}`}
+                      title={`${nameOf(item.project)} · ${item.title}`}
                     >
                       <span className="ov-sched-ico">
                         {item.kind === 'overdue' ? (
@@ -885,7 +967,7 @@ export default function Overview() {
                         <span className="ov-sched-title">{item.title}</span>
                         <span className="ov-sched-meta">
                           <i style={{ background: item.project.color || '#007aff' }} />
-                          {item.kindLabel} · {item.project.name}
+                          {item.kindLabel} · {nameOf(item.project)}
                           {item.owner ? ` · ${item.owner}` : ''}
                         </span>
                       </span>
@@ -911,6 +993,9 @@ export default function Overview() {
                 icon={<ClipboardCheck size={16} strokeWidth={2} />}
                 title="最近评审"
                 extra={<span className="ov-count-pill">{d.reviews.length}</span>}
+                eye
+                hideNames={hideNames}
+                onEye={toggleHideNames}
               />
               {d.reviews.length === 0 ? (
                 <div className="ov-empty ov-empty-slim">
@@ -928,14 +1013,14 @@ export default function Overview() {
               ) : (
                 <div className="ov-review-list">
                   {d.reviews.slice(0, 4).map(({ review: r, project: p }) => (
-                    <button key={r.id} type="button" className="ov-review-row" onClick={() => goProject(p, 'reviews')} title={`打开「${p.name}」的评审记录`}>
+                    <button key={r.id} type="button" className="ov-review-row" onClick={() => goProject(p, 'reviews')} title={`打开「${nameOf(p)}」的评审记录`}>
                       <span className="ov-review-top">
                         <span className={`ov-res-chip ${resultTone(r.result)}`}>{r.result || '待定'}</span>
                         <span className="ov-review-date">{r.reviewDate}</span>
                       </span>
                       <span className="ov-review-title">{r.title}</span>
                       <span className="ov-review-meta">
-                        {r.kind || '评审'} · {p.name}
+                        {r.kind || '评审'} · {nameOf(p)}
                       </span>
                     </button>
                   ))}

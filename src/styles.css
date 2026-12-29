@@ -7503,6 +7503,83 @@ textarea:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.ov-card-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+/* 隐藏项目名称：头部大按钮 + 卡片小眼睛 */
+.ov-eye-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.16s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+.ov-eye-btn:hover {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.ov-eye-btn:active {
+  transform: scale(0.96);
+}
+.ov-eye-btn.active {
+  background: var(--accent-fill);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent-fill) 75%, transparent);
+}
+.ov-eye-btn.active:hover {
+  background: var(--accent-fill);
+  color: #ffffff;
+  filter: brightness(1.08);
+}
+.ov-eye-mini {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.14s var(--ease);
+}
+.ov-eye-mini:hover {
+  background: var(--hover-bg);
+  color: var(--ink);
+}
+.ov-eye-mini:active {
+  transform: scale(0.9);
+}
+.ov-eye-mini.active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.ov-eye-mini.active:hover {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
 .ov-count-pill {
   display: inline-flex;
   align-items: center;

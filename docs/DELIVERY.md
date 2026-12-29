@@ -1,16 +1,16 @@
 # Orderly 交付清单与交付记录
 
-## 一、交付物清单（v0.11.0）
+## 一、交付物清单（v0.12.0）
 
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
-| 源码仓库 | https://github.com/0x6e08715/Orderly | `main` 分支，Tag `v0.11.0` |
-| 中文安装包 | GitHub Releases：`Orderly_0.11.0_x64_zh-CN.msi` | Windows x64，简体中文安装向导（WiX `zh-CN` / ProductLanguage 2052），约 5.3 MB |
-| 免安装便携版 | GitHub Releases：`Orderly_0.11.0_x64_portable.zip` | 解压后直接运行 `orderly.exe` |
+| 源码仓库 | https://github.com/0x6e08715/Orderly | `main` 分支，Tag `v0.12.0` |
+| 中文安装包 | GitHub Releases：`Orderly_0.12.0_x64_zh-CN.msi` | Windows x64，简体中文安装向导（WiX `zh-CN` / ProductLanguage 2052），约 5.3 MB |
+| 免安装便携版 | GitHub Releases：`Orderly_0.12.0_x64_portable.zip` | 解压后直接运行 `orderly.exe` |
 | 使用说明 | `README.md` | 功能说明、目录结构、构建与测试命令 |
 | 交付文档 | `docs/DELIVERY.md` | 本文件：交付清单、去修改痕迹说明、交付记录 |
 
-下载页：https://github.com/0x6e08715/Orderly/releases/tag/v0.11.0
+下载页：https://github.com/0x6e08715/Orderly/releases/tag/v0.12.0
 
 ## 二、去修改痕迹与干净构建检查
 
@@ -21,15 +21,16 @@
 - [x] 安装包与便携版直接来自 release 构建产物，源码与产物版本号一致（`package.json` / `src-tauri/Cargo.toml` / `src-tauri/tauri.conf.json`）
 - [x] 中文安装包检查：MSI 文件名带 `_zh-CN`、`ProductLanguage = 2052`、向导对话框与完成页为简体中文、结束页选项为「安装完成后运行 Orderly」
 
-## 三、发布前检查清单（v0.11.0 已完成）
+## 三、发布前检查清单（v0.12.0 已完成）
 
 - [x] `npm run build`（tsc + vite）通过
-- [x] `cargo test --manifest-path src-tauri/Cargo.toml` 全部通过（v0.11.0：18 项）
-- [x] `npx tauri build` 生成 `orderly.exe`（14.3 MB）与 `Orderly_0.11.0_x64_zh-CN.msi`（5.30 MB）
-- [x] 实测主要流程：总览大屏 / 首页 / 导图 / 评审记录 / 日报周报 / 导出台账 / 资料库互存 / Git 仓库卡片 / 文件夹自动刷新 / 头脑风暴 / 甘特图
-- [x] 总览实测：启动首屏即总览；深色 / 浅色主题、1440×900 一屏无滚动；待办直接勾选完成（KPI / 趋势 / 模块统计联动）；点击打卡标签跳转对应项目日报周报；评审卡片跳转评审记录并定位；模块磁贴与项目行跳转；「新建项目」回到项目列表并弹出表单
-- [x] 测试数据清理：演示用的 8 条待办、8 份汇报、6 个甘特任务、2 条评审、1 张画布、1 篇知识库页面全部删除，项目 / 资料库 / 主题恢复原状，主题设置恢复「跟随系统」，不污染用户数据
-- [x] 打 Tag `v0.11.0`、推送、创建 GitHub Release 并上传附件（MSI 5,562,368 字节；便携版 zip 5,238,030 字节）
+- [x] `cargo test --manifest-path src-tauri/Cargo.toml` 全部通过（v0.12.0：18 项）
+- [x] `npx tauri build` 生成 `orderly.exe`（14.3 MB）与 `Orderly_0.12.0_x64_zh-CN.msi`（5.31 MB）
+- [x] 实测主要流程：总览大屏（含小眼睛隐藏项目名称）/ 首页 / 导图 / 评审记录 / 日报周报 / 导出台账 / 资料库互存 / Git 仓库卡片 / 文件夹自动刷新 / 头脑风暴 / 甘特图
+- [x] 小眼睛实测：头部「隐藏项目名称」与 5 张卡片的小眼睛均可切换，隐藏后所有卡片项目名替换为「项目 A / 项目 B…」且页面文本 / title 不含真实项目名，再点恢复，重启后记住
+- [x] README 更新：小眼睛功能说明、新首屏总览图（带小眼睛）、隐藏项目名称截图 `overview-masked.png`、日报周报截图 `reports.png`，画廊 2×4 共 8 张截图
+- [x] 测试数据清理：演示用的 8 条待办、8 份汇报、6 个甘特任务、2 条评审、1 张画布、1 篇知识库页面全部删除，项目 / 资料库 / 主题恢复原状，隐藏项目名称状态恢复关闭，不污染用户数据
+- [x] 打 Tag `v0.12.0`、推送、创建 GitHub Release 并上传附件（MSI 5,566,464 字节；便携版 zip 5,238,401 字节）
 
 ## 四、交付记录
 
@@ -41,6 +42,7 @@
 | v0.9.1 | 2026-12-29 | 大目录思维导图性能优化：视口裁剪、超大目录折叠 / 截断、搜索定位自动展开 | https://github.com/0x6e08715/Orderly/releases/tag/v0.9.1 |
 | v0.10.0 | 2026-12-29 | 日报周报支持补写往日 / 往期（日期 / 周选择、已有汇报打开或按署名新建、历史按月分组） | https://github.com/0x6e08715/Orderly/releases/tag/v0.10.0 |
 | v0.11.0 | 2026-12-29 | 启动首屏「总览」大屏：Apple 玻璃质感、KPI / 项目进度 / 待办 / 汇报打卡 / 排期 / 评审 / 趋势 / 模块入口与组件动画 | https://github.com/0x6e08715/Orderly/releases/tag/v0.11.0 |
+| v0.12.0 | 2026-12-29 | 总览小眼睛隐藏项目名称（项目 A / 项目 B 代称）；README 更新总览 / 日报周报截图 | https://github.com/0x6e08715/Orderly/releases/tag/v0.12.0 |
 
 ## 五、升级与数据兼容
 
