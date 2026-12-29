@@ -1,16 +1,16 @@
 # Orderly 交付清单与交付记录
 
-## 一、交付物清单（v0.9.0）
+## 一、交付物清单（v0.9.1）
 
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
-| 源码仓库 | https://github.com/0x6e08715/Orderly | `main` 分支，Tag `v0.9.0` |
-| 中文安装包 | GitHub Releases：`Orderly_0.9.0_x64_zh-CN.msi` | Windows x64，简体中文安装向导（WiX `zh-CN` / ProductLanguage 2052），约 5.2 MB |
-| 免安装便携版 | GitHub Releases：`Orderly_0.9.0_x64_portable.zip` | 解压后直接运行 `orderly.exe` |
+| 源码仓库 | https://github.com/0x6e08715/Orderly | `main` 分支，Tag `v0.9.1` |
+| 中文安装包 | GitHub Releases：`Orderly_0.9.1_x64_zh-CN.msi` | Windows x64，简体中文安装向导（WiX `zh-CN` / ProductLanguage 2052），约 5.3 MB |
+| 免安装便携版 | GitHub Releases：`Orderly_0.9.1_x64_portable.zip` | 解压后直接运行 `orderly.exe` |
 | 使用说明 | `README.md` | 功能说明、目录结构、构建与测试命令 |
 | 交付文档 | `docs/DELIVERY.md` | 本文件：交付清单、去修改痕迹说明、交付记录 |
 
-下载页：https://github.com/0x6e08715/Orderly/releases/tag/v0.9.0
+下载页：https://github.com/0x6e08715/Orderly/releases/tag/v0.9.1
 
 ## 二、去修改痕迹与干净构建检查
 
@@ -21,14 +21,15 @@
 - [x] 安装包与便携版直接来自 release 构建产物，源码与产物版本号一致（`package.json` / `src-tauri/Cargo.toml` / `src-tauri/tauri.conf.json`）
 - [x] 中文安装包检查：MSI 文件名带 `_zh-CN`、`ProductLanguage = 2052`、向导对话框与完成页为简体中文、结束页选项为「安装完成后运行 Orderly」
 
-## 三、发布前检查清单（v0.9.0 已完成）
+## 三、发布前检查清单（v0.9.1 已完成）
 
 - [x] `npm run build`（tsc + vite）通过
-- [x] `cargo test --manifest-path src-tauri/Cargo.toml` 全部通过（v0.9.0：17 项）
-- [x] `npx tauri build` 生成 `orderly.exe`（14.3 MB）与 `Orderly_0.9.0_x64_zh-CN.msi`（5.30 MB）
+- [x] `cargo test --manifest-path src-tauri/Cargo.toml` 全部通过（v0.9.1：18 项，含超大目录截断测试）
+- [x] `npx tauri build` 生成 `orderly.exe`（14.3 MB）与 `Orderly_0.9.1_x64_zh-CN.msi`（5.29 MB）
 - [x] 实测主要流程：首页 / 导图 / 评审记录 / 日报周报 / 导出台账 / 资料库互存 / Git 仓库卡片 / 文件夹自动刷新 / 头脑风暴 / 甘特图
-- [x] 测试数据清理：演示项目、待办、资料库、主题、评审记录恢复原状，不污染用户数据
-- [x] 打 Tag `v0.9.0`（commit `2c5db67`）、推送、创建 GitHub Release 并上传附件（MSI 5,554,176 字节；便携版 zip 5,229,247 字节）
+- [x] 大目录性能实测：2815 个文件的项目打开约 0.12s（首屏 DOM 仅 8 个节点）；全部展开后缩放 / 拖动流畅（100% 缩放时 DOM 20 余个节点）；搜索定位可自动展开被折叠的大目录并聚焦节点
+- [x] 测试数据清理：大文件测试目录已删除，演示项目、待办、资料库、主题、评审记录恢复原状，不污染用户数据
+- [x] 打 Tag `v0.9.1`、推送、创建 GitHub Release 并上传附件（MSI 5,550,080 字节；便携版 zip 5,229,309 字节）
 
 ## 四、交付记录
 
@@ -37,6 +38,7 @@
 | v0.8.0 | 2026-12-28 | 中文安装包、头脑风暴画布、甘特图 | https://github.com/0x6e08715/Orderly/releases/tag/v0.8.0 |
 | v0.8.1 | 2026-12-28 | 侧栏「设置…」固定在最底部 | https://github.com/0x6e08715/Orderly/releases/tag/v0.8.1 |
 | v0.9.0 | 2026-12-28 | 评审记录、项目台账导出、资料库互存、文件夹自动刷新、Git 仓库状态 | https://github.com/0x6e08715/Orderly/releases/tag/v0.9.0 |
+| v0.9.1 | 2026-12-29 | 大目录思维导图性能优化：视口裁剪、超大目录折叠 / 截断、搜索定位自动展开 | https://github.com/0x6e08715/Orderly/releases/tag/v0.9.1 |
 
 ## 五、升级与数据兼容
 

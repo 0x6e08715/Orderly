@@ -6,6 +6,10 @@ use std::sync::OnceLock;
 use walkdir::WalkDir;
 
 const MAX_DEPTH: usize = 7;
+/// 单个目录最多保留的文件 / 子目录数量：防止超大目录一次性生成几万个节点拖垮导图，
+/// 超出的部分会在节点上标记 `truncated`（前端显示「部分」提示），完整文件仍可用搜索查找。
+const MAX_FILES_PER_DIR: usize = 1000;
+const MAX_DIRS_PER_DIR: usize = 200;
 const HIDDEN_DIRS: &[&str] = &[".git", "node_modules", "target", "__pycache__", "$RECYCLE.BIN", "System Volume Information"];
 
 fn trim_sep(s: &str) -> &str {
@@ -207,6 +211,16 @@ fn build_dir(ctx: &mut ScanCtx, dir: &Path, root_idx: usize, depth: usize, is_ro
         )
     });
     files.sort_by(|a, b| natural_cmp(&a.name, &b.name));
+
+    // ---- 超大目录截断：只保留前 N 项参与建图，避免导图节点爆炸 ----
+    if dirs.len() > MAX_DIRS_PER_DIR {
+        dirs.truncate(MAX_DIRS_PER_DIR);
+        node.truncated = true;
+    }
+    if files.len() > MAX_FILES_PER_DIR {
+        files.truncate(MAX_FILES_PER_DIR);
+        node.truncated = true;
+    }
 
     // ---- detect version groups within this directory ----
     let mut by_norm: HashMap<(String, String), Vec<usize>> = HashMap::new();
@@ -456,6 +470,31 @@ mod tests {
         let res2 = scan(vec![dir.clone()], finals, HashMap::new());
         assert_eq!(res2.groups[0].final_path, chosen);
         assert!(res2.roots[0].children[0].children[0].children.iter().any(|m| m.path == chosen && m.is_final));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn caps_oversized_directories() {
+        let dir = std::env::temp_dir().join(format!("orderly_scan_cap_test_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        // 1005 个文件 + 205 个子目录，超过单目录上限
+        for i in 0..(MAX_FILES_PER_DIR + 5) {
+            std::fs::write(dir.join(format!("file-{i:04}.txt")), b"x").unwrap();
+        }
+        for i in 0..(MAX_DIRS_PER_DIR + 5) {
+            std::fs::create_dir_all(dir.join(format!("dir-{i:03}"))).unwrap();
+        }
+        let res = scan(vec![dir.clone()], HashMap::new(), HashMap::new());
+        let root = &res.roots[0];
+        assert!(root.truncated);
+        assert_eq!(res.total_files, MAX_FILES_PER_DIR + 5);
+        let kept_dirs = root.children.iter().filter(|c| c.kind == "dir").count();
+        let kept_files = root.children.iter().filter(|c| c.kind == "file").count();
+        assert_eq!(kept_dirs, MAX_DIRS_PER_DIR);
+        assert_eq!(kept_files, MAX_FILES_PER_DIR);
+        // 保留的是自然排序后的前 N 项
+        assert_eq!(root.children.iter().find(|c| c.kind == "file").map(|c| c.name.as_str()), Some("file-0000.txt"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

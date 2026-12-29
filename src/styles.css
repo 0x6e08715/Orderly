@@ -1527,6 +1527,18 @@ textarea:focus-visible {
   padding: 1px 5px;
   flex-shrink: 0;
 }
+/* 目录内容过多被截断 / 层级受限时的提示徽标 */
+.mn-trunc {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--warn-ink);
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
+  border-radius: 5px;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
 .mn-hash {
   width: 18px;
   height: 18px;

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookmarkPlus, Check, Eye, Folder, FolderOpen, Minus, Plus, Waypoints } from 'lucide-react';
 import { api, type FsNode } from '../api';
 import { useStore } from '../store';
-import { buildMapLayout, type MapNode } from '../lib/layout';
+import { buildMapLayout, type MapEdge, type MapNode } from '../lib/layout';
 import { extBadge } from '../lib/format';
 
 interface FocusTarget {
@@ -50,17 +50,50 @@ export default function MindMap({ focusTarget, onEditProject }: Props) {
   const fittedRef = useRef<string | null>(null);
   const pendingFitRef = useRef(false);
   const panRef = useRef<{ sx: number; sy: number; vx: number; vy: number; moved: boolean } | null>(null);
+  const pendingFocusRef = useRef<FocusTarget | null>(null);
 
   const layout = useMemo(() => {
     if (!project || !scan) return null;
     return buildMapLayout(project.id, project.name, project.color || '#007aff', scan.roots, themes, collapsed);
   }, [project, scan, themes, collapsed]);
 
+  // 只渲染视口内的节点与连线（带屏外缓冲）：即使展开上千个文件，DOM 里也只有几十个元素
+  const visible = useMemo(() => {
+    if (!layout) return { nodes: [] as MapNode[], edges: [] as MapEdge[] };
+    const k = Math.max(0.05, view.k);
+    const pad = 160 / k;
+    const left = -view.x / k - pad;
+    const top = -view.y / k - pad;
+    const right = (size.w - view.x) / k + pad;
+    const bottom = (size.h - view.y) / k + pad;
+    const nodes: MapNode[] = [];
+    for (const n of layout.nodes) {
+      if (n.x + n.w < left || n.x > right || n.y + n.h < top || n.y > bottom) continue;
+      nodes.push(n);
+    }
+    const edges: MapEdge[] = [];
+    for (const e of layout.edges) {
+      const y1 = e.from.y + e.from.h / 2;
+      const y2 = e.to.y + e.to.h / 2;
+      const minY = y1 < y2 ? y1 : y2;
+      const maxY = y1 < y2 ? y2 : y1;
+      if (maxY + 14 < top || minY - 14 > bottom) continue;
+      const x1 = e.from.x + e.from.w;
+      const x2 = e.to.x;
+      const minX = x1 < x2 ? x1 : x2;
+      const maxX = x1 < x2 ? x2 : x1;
+      if (maxX + 14 < left || minX - 14 > right) continue;
+      edges.push(e);
+    }
+    return { nodes, edges };
+  }, [layout, view, size.w, size.h]);
+
   const fitView = useCallback(
     (l = layout, s = size) => {
       if (!l || s.w <= 0) return;
       const pad = 56;
-      const k = Math.max(0.35, Math.min(1.05, Math.min((s.w - pad * 2) / Math.max(1, l.width), (s.h - pad * 2) / Math.max(1, l.height))));
+      // 大项目允许缩得更小，方便一眼看全貌（内容很少时仍保持 1:1 左右）
+      const k = Math.max(0.12, Math.min(1.05, Math.min((s.w - pad * 2) / Math.max(1, l.width), (s.h - pad * 2) / Math.max(1, l.height))));
       setView({
         k,
         x: Math.max(24, (s.w - l.width * k) / 2),
@@ -112,7 +145,7 @@ export default function MindMap({ focusTarget, onEditProject }: Props) {
       const my = e.clientY - rect.top;
       setView((v) => {
         const factor = Math.exp(-e.deltaY * 0.0014);
-        const nk = Math.min(2.2, Math.max(0.3, v.k * factor));
+        const nk = Math.min(2.2, Math.max(0.12, v.k * factor));
         const ratio = nk / v.k;
         return { k: nk, x: mx - (mx - v.x) * ratio, y: my - (my - v.y) * ratio };
       });
@@ -121,19 +154,55 @@ export default function MindMap({ focusTarget, onEditProject }: Props) {
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
 
-  // focus a node when requested by the side panel
+  // 找到某个节点在目录树 / 主题里的祖先 id 链（用于自动展开被折叠或默认折叠的层级）
+  const findAncestorChain = (targetId: string): string[] | null => {
+    for (const t of themes) {
+      if (`theme:${t.id}` === targetId) return [];
+      for (const it of t.items) {
+        if (`theme-item:${t.id}:${it.path}` === targetId) return [`theme:${t.id}`];
+      }
+    }
+    if (!scan) return null;
+    const walk = (nodes: FsNode[], trail: string[]): string[] | null => {
+      for (const n of nodes) {
+        if (n.id === targetId) return trail;
+        if (n.children.length) {
+          const r = walk(n.children, [...trail, n.id]);
+          if (r) return r;
+        }
+      }
+      return null;
+    };
+    return walk(scan.roots, ['project']);
+  };
+
+  // focus a node when requested by the side panel / search
   useEffect(() => {
     if (!focusTarget || !layout || size.w < 10) return;
     const n = layout.nodes.find((x) => x.id === focusTarget.id);
-    if (!n) return;
+    if (!n) {
+      // 目标藏在折叠的目录 / 大目录默认折叠层级里：先把祖先展开，布局更新后再聚焦
+      if (pendingFocusRef.current?.nonce !== focusTarget.nonce) {
+        const chain = findAncestorChain(focusTarget.id);
+        if (chain && chain.length) {
+          pendingFocusRef.current = focusTarget;
+          const patch: Record<string, boolean> = {};
+          for (const id of chain) patch[id] = false;
+          setCollapsedMany(patch);
+        }
+      }
+      return;
+    }
+    pendingFocusRef.current = null;
     setView((v) => {
       const k = Math.max(0.75, Math.min(v.k, 1));
       return { k, x: size.w / 2 - (n.x + n.w / 2) * k, y: size.h / 2 - (n.y + n.h / 2) * k };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusTarget]);
+  }, [focusTarget, layout, size.w, size.h]);
 
-  const allTreeIds = useMemo(() => {
+  // 按需遍历（点击「全部折叠 / 展开」时才收集 id，平时不额外持有大数组）
+  const collectTreeIds = (): string[] => {
     const ids: string[] = ['project'];
     const walk = (nodes: FsNode[]) => {
       for (const n of nodes) {
@@ -147,12 +216,12 @@ export default function MindMap({ focusTarget, onEditProject }: Props) {
       for (const it of t.items) ids.push(`theme-item:${t.id}:${it.path}`);
     }
     return ids;
-  }, [scan, themes]);
+  };
 
   /** 一键折叠：保留项目节点、关联的项目文件夹和主题，收起其下所有子目录与版本组 */
   const collapseAll = () => {
     const patch: Record<string, boolean> = {};
-    for (const id of allTreeIds) patch[id] = true;
+    for (const id of collectTreeIds()) patch[id] = true;
     patch['project'] = false;
     for (let i = 0; i < (scan?.roots.length ?? 0); i++) patch[`root:${i}`] = false;
     pendingFitRef.current = true;
@@ -162,14 +231,14 @@ export default function MindMap({ focusTarget, onEditProject }: Props) {
   /** 一键展开：所有目录、版本组、主题全部展开 */
   const expandAll = () => {
     const patch: Record<string, boolean> = {};
-    for (const id of allTreeIds) patch[id] = false;
+    for (const id of collectTreeIds()) patch[id] = false;
     pendingFitRef.current = true;
     setCollapsedMany(patch);
   };
 
   const zoomBy = (factor: number) => {
     setView((v) => {
-      const nk = Math.min(2.2, Math.max(0.3, v.k * factor));
+      const nk = Math.min(2.2, Math.max(0.12, v.k * factor));
       const cx = size.w / 2;
       const cy = size.h / 2;
       const ratio = nk / v.k;
@@ -294,8 +363,8 @@ export default function MindMap({ focusTarget, onEditProject }: Props) {
           className="mm-world"
           style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`, transformOrigin: '0 0' }}
         >
-          <svg className="mm-edges" width={Math.max(10, layout.width + 20)} height={Math.max(10, layout.height + 20)}>
-            {layout.edges.map((e) => {
+          <svg className="mm-edges" width={1} height={1} aria-hidden="true">
+            {visible.edges.map((e) => {
               const x1 = e.from.x + e.from.w;
               const y1 = e.from.y + e.from.h / 2;
               const x2 = e.to.x;
@@ -306,7 +375,7 @@ export default function MindMap({ focusTarget, onEditProject }: Props) {
             })}
           </svg>
 
-          {layout.nodes.map((n) => {
+          {visible.nodes.map((n) => {
             const isSel = selected?.node.id === n.id;
             const dimmed = false;
             return (
@@ -340,6 +409,18 @@ export default function MindMap({ focusTarget, onEditProject }: Props) {
                     <Folder size={15} strokeWidth={1.9} className="mn-folder" style={{ color: n.color }} />
                     <span className="mn-label">{n.name}</span>
                     {n.childCount > 0 ? <span className="mn-count">{n.childCount}</span> : null}
+                    {n.data.truncated ? (
+                      <span
+                        className="mn-trunc"
+                        title={
+                          n.childCount > 0
+                            ? '该目录内容过多，导图只显示了前一部分；其余文件可在顶部搜索中查找'
+                            : '该目录层级过深或无法读取，未展开内容'
+                        }
+                      >
+                        部分
+                      </span>
+                    ) : null}
                   </>
                 ) : null}
 

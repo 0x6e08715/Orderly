@@ -43,6 +43,11 @@ const H = 36;
 const COL_GAP = 66;
 const ROW_GAP = 10;
 
+/** 子节点超过该数量的目录 / 主题默认折叠，避免超大目录一打开就把整列摊开 */
+export const AUTO_COLLAPSE_CHILDREN = 60;
+/** 项目节点总数超过该值时，除了第一层目录外，下级目录 / 主题默认折叠（仍可手动展开或「全部展开」） */
+export const AUTO_COLLAPSE_TOTAL = 400;
+
 interface RawNode {
   id: string;
   name: string;
@@ -69,6 +74,15 @@ function fromFs(n: FsNode): RawNode {
     previewKind: n.previewKind,
     path: n.path,
   };
+}
+
+function countTree(nodes: FsNode[]): number {
+  let c = 0;
+  for (const n of nodes) {
+    c += 1;
+    if (n.children?.length) c += countTree(n.children);
+  }
+  return c;
 }
 
 function themeToRaw(t: Theme): RawNode {
@@ -122,10 +136,19 @@ export function buildMapLayout(
   themes: Theme[],
   collapsed: Record<string, boolean>,
 ): MapLayout {
+  const totalRaw = 1 + countTree(roots) + themes.reduce((a, t) => a + 1 + t.items.length, 0);
+  const bigProject = totalRaw > AUTO_COLLAPSE_TOTAL;
   const isCollapsed = (n: RawNode): boolean => {
+    // 用户显式展开 / 折叠过的节点始终以用户操作为准
     const v = collapsed[n.id];
     if (v !== undefined) return v;
-    return n.kind === 'group';
+    if (n.kind === 'group') return true;
+    if (n.children.length === 0) return false;
+    // 目录 / 主题内容过多时默认折叠，节点上会显示子项数量并可随时展开
+    if (n.children.length > AUTO_COLLAPSE_CHILDREN) return true;
+    // 大项目默认只展开到第一层目录，下级目录折叠，保持初始画面清爽
+    if (bigProject && (n.kind === 'dir' || n.kind === 'theme')) return true;
+    return false;
   };
   const projectData: FsNode = {
     id: 'project',
@@ -248,16 +271,9 @@ export function buildMapLayout(
   }
   if (!isFinite(minY)) minY = 0;
   for (const n of nodes) n.y -= minY;
-  for (const e of edges) {
-    e.from = nodes.find((n) => n.id === e.from.id) ?? e.from;
-    e.to = nodes.find((n) => n.id === e.to.id) ?? e.to;
-  }
-  // edges hold older object refs; remap explicitly to normalized nodes
+  // 注意：edges 里的 from / to 与 nodes 是同一批对象引用，整体平移 y 后连线端点自动跟随，
+  // 不再做 O(节点数 × 边数) 的按 id 重映射（大目录时这就是卡死原因之一）。
   const byId = new Map(nodes.map((n) => [n.id, n]));
-  for (const e of edges) {
-    e.from = byId.get(e.from.id) ?? e.from;
-    e.to = byId.get(e.to.id) ?? e.to;
-  }
   void projectId;
   return { nodes, edges, width: maxX, height: Math.max(H, maxY - minY), projectNode: byId.get(projectNode.id) ?? projectNode };
 }
