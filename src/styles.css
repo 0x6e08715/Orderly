@@ -8456,3 +8456,1083 @@ textarea:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   全局统一主题 · 与总览一致（极光背景 / 玻璃材质 / 渐变标题 / 动效）
+   ========================================================================== */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-bg-soft: rgba(255, 255, 255, 0.46);
+  --glass-bd: rgba(60, 60, 67, 0.11);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+:root[data-theme='dark'] {
+  --glass-bg: rgba(28, 28, 30, 0.66);
+  --glass-bg-strong: rgba(28, 28, 30, 0.84);
+  --glass-bg-soft: rgba(28, 28, 30, 0.42);
+  --glass-bd: rgba(255, 255, 255, 0.1);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* 应用级极光背景：非总览页面透明透出 */
+.app-main {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(900px 440px at 8% -8%, color-mix(in srgb, #0a84ff 10%, transparent), transparent 70%),
+    radial-gradient(860px 440px at 94% -10%, color-mix(in srgb, #8e6be8 10%, transparent), transparent 70%),
+    var(--bg);
+}
+:root[data-theme='dark'] .app-main {
+  background:
+    radial-gradient(920px 460px at 8% -10%, color-mix(in srgb, #0a84ff 17%, transparent), transparent 70%),
+    radial-gradient(880px 460px at 94% -12%, color-mix(in srgb, #8e6be8 16%, transparent), transparent 70%),
+    var(--bg);
+}
+.app-main::before,
+.app-main::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  filter: blur(86px);
+  opacity: 0.26;
+  pointer-events: none;
+  will-change: transform;
+  animation: ovBlob 22s ease-in-out infinite alternate;
+}
+:root[data-theme='dark'] .app-main::before,
+:root[data-theme='dark'] .app-main::after {
+  opacity: 0.34;
+}
+.app-main::before {
+  width: 440px;
+  height: 440px;
+  left: -120px;
+  top: -190px;
+  background: color-mix(in srgb, #0a84ff 58%, transparent);
+}
+.app-main::after {
+  width: 430px;
+  height: 430px;
+  right: -120px;
+  top: -170px;
+  background: color-mix(in srgb, #8e6be8 54%, transparent);
+  animation-duration: 26s;
+  animation-delay: -9s;
+}
+.app-main > * {
+  position: relative;
+  z-index: 1;
+}
+.home,
+.module-page,
+.workspace,
+.rv-page {
+  background: transparent;
+}
+
+/* 标题、按钮与侧栏 */
+.home-head,
+.module-head {
+  animation: ovRise 0.55s var(--ease) backwards;
+}
+.home-head h1,
+.module-head h1 {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.22;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  background: linear-gradient(100deg, var(--ink) 0%, var(--ink) 42%, color-mix(in srgb, var(--accent) 68%, #8e6be8) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.module-head {
+  align-items: center;
+}
+.module-count {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--glass-bg-soft);
+  border: 1px solid var(--glass-bd);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.module-body {
+  border-top-color: var(--glass-bd);
+}
+.btn.primary {
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent-fill) 78%, transparent), var(--shadow-sm);
+}
+.btn.primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+}
+.btn.ghost {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  border-color: var(--glass-bd);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.btn.ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border-color: var(--line-strong);
+}
+.sb-item:hover {
+  transform: translateX(1px);
+}
+.sb-item:active {
+  transform: scale(0.97);
+}
+.sb-item.active {
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent-fill) 85%, transparent);
+}
+
+/* 搜索框、输入框与浮层 */
+.search-input {
+  background: color-mix(in srgb, var(--surface-3) 58%, transparent);
+  border: 1px solid var(--glass-bd);
+  border-radius: 10px;
+}
+.search-input:focus-within {
+  background: var(--input-bg);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.search-drop,
+.ctx-menu,
+.lib-link-pop,
+.kb-versions {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-bd);
+  box-shadow: var(--glass-hi), var(--shadow-lg);
+  backdrop-filter: blur(28px) saturate(1.45);
+  -webkit-backdrop-filter: blur(28px) saturate(1.45);
+}
+.search-drop,
+.kb-versions,
+.lib-link-pop {
+  border-radius: 14px;
+}
+.ctx-menu {
+  border-radius: 12px;
+}
+
+/* 弹窗 */
+.modal-mask {
+  backdrop-filter: blur(7px) saturate(1.05);
+  -webkit-backdrop-filter: blur(7px) saturate(1.05);
+}
+.modal {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-bd);
+  border-radius: 16px;
+  box-shadow: var(--glass-hi), var(--shadow-lg);
+  backdrop-filter: blur(30px) saturate(1.45);
+  -webkit-backdrop-filter: blur(30px) saturate(1.45);
+}
+.modal-foot {
+  background: color-mix(in srgb, var(--surface-2) 58%, transparent);
+  border-top-color: var(--glass-bd);
+}
+
+/* 首页（项目） */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+  margin: 18px 0 20px;
+}
+.stat-card {
+  border: 1px solid var(--glass-bd);
+  border-right: 1px solid var(--glass-bd);
+  border-radius: 16px;
+  padding: 11px 14px 10px;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-hi), var(--shadow-md);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  transition: transform 0.26s var(--ease), border-color 0.26s var(--ease), box-shadow 0.26s var(--ease);
+  animation: ovRise 0.55s var(--ease) backwards;
+}
+.stat-card:last-child {
+  border-right: 1px solid var(--glass-bd);
+}
+.stat-card:nth-child(1) {
+  animation-delay: 40ms;
+}
+.stat-card:nth-child(2) {
+  animation-delay: 95ms;
+}
+.stat-card:nth-child(3) {
+  animation-delay: 150ms;
+}
+.stat-card:nth-child(4) {
+  animation-delay: 205ms;
+}
+.stat-card:nth-child(5) {
+  animation-delay: 260ms;
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--glass-bd));
+  box-shadow: var(--glass-hi), 0 16px 34px -18px color-mix(in srgb, var(--accent) 55%, transparent), var(--shadow-md);
+}
+.stat-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.stat-num {
+  font-size: 25px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.project-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bd);
+  border-radius: 16px;
+  box-shadow: var(--glass-hi), var(--shadow-md);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  animation: ovRise 0.55s var(--ease) backwards;
+}
+.project-grid > :nth-child(1) {
+  animation-delay: 90ms;
+}
+.project-grid > :nth-child(2) {
+  animation-delay: 145ms;
+}
+.project-grid > :nth-child(3) {
+  animation-delay: 200ms;
+}
+.project-grid > :nth-child(4) {
+  animation-delay: 255ms;
+}
+.project-grid > :nth-child(5) {
+  animation-delay: 310ms;
+}
+.project-grid > :nth-child(6) {
+  animation-delay: 365ms;
+}
+.project-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--pc, var(--accent)) 45%, var(--line));
+  box-shadow: var(--glass-hi), 0 18px 38px -18px color-mix(in srgb, var(--pc, var(--accent)) 55%, transparent), var(--shadow-md);
+}
+.project-card.add-card {
+  background: color-mix(in srgb, var(--surface) 32%, transparent);
+  border: 1px dashed var(--line-strong);
+  border-right: 1px dashed var(--line-strong);
+  box-shadow: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.project-card.add-card:hover {
+  background: var(--glass-bg);
+  border-color: var(--accent);
+  box-shadow: var(--glass-hi), 0 14px 30px -18px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.pc-industry {
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.pc-bar {
+  height: 6px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.pc-bar i {
+  transform-origin: left center;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--pc, var(--accent)) 55%, transparent);
+  animation: ovBarGrowX 0.9s var(--ease) backwards;
+  animation-delay: 0.2s;
+}
+.add-circle {
+  background: var(--glass-bg);
+  border-color: var(--glass-bd);
+  box-shadow: var(--glass-hi), var(--shadow-sm);
+  transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), background 0.22s var(--ease);
+}
+.project-card.add-card:hover .add-circle {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.home-empty {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bd);
+  border-radius: 18px;
+  box-shadow: var(--glass-hi), var(--shadow-md);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  animation: ovRise 0.55s var(--ease) backwards;
+}
+
+/* 侧栏面板（资料库 / 知识库 / 待办日历 / 画布 / 甘特 / 评审 / 汇报 / 项目信息） */
+.info-panel,
+.lib-side,
+.kb-side,
+.rp-side,
+.bs-side,
+.gt-side,
+.rv-side {
+  background: color-mix(in srgb, var(--surface-2) 64%, transparent);
+  border-right: 1px solid var(--glass-bd);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+}
+
+/* 项目工作区 */
+.topbar {
+  background: color-mix(in srgb, var(--surface) 64%, transparent);
+  border-bottom-color: var(--glass-bd);
+}
+.side-card,
+.todo-cal,
+.todo-add,
+.rp-section,
+.rv-meta-grid,
+.rv-block {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bd);
+  border-radius: 16px;
+  box-shadow: var(--glass-hi), var(--shadow-sm);
+  backdrop-filter: blur(20px) saturate(1.35);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
+}
+.side-card {
+  animation: ovRise 0.5s var(--ease) backwards;
+  transition: border-color 0.24s var(--ease), box-shadow 0.24s var(--ease);
+}
+.info-panel .side-card:nth-child(1) {
+  animation-delay: 30ms;
+}
+.info-panel .side-card:nth-child(2) {
+  animation-delay: 85ms;
+}
+.info-panel .side-card:nth-child(3) {
+  animation-delay: 140ms;
+}
+.info-panel .side-card:nth-child(4) {
+  animation-delay: 195ms;
+}
+.info-panel .side-card:nth-child(5) {
+  animation-delay: 250ms;
+}
+.side-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--glass-bd));
+  box-shadow: var(--glass-hi), 0 14px 30px -20px color-mix(in srgb, var(--accent) 55%, transparent), var(--shadow-sm);
+}
+.sc-count {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent-text);
+}
+.canvas-area {
+  background-color: var(--canvas-bg);
+  background-image:
+    radial-gradient(640px 340px at 82% -8%, color-mix(in srgb, #8e6be8 11%, transparent), transparent 70%),
+    radial-gradient(520px 300px at 8% 0%, color-mix(in srgb, #0a84ff 10%, transparent), transparent 70%),
+    radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+  background-size: auto, auto, 20px 20px;
+}
+:root[data-theme='dark'] .canvas-area {
+  background-image:
+    radial-gradient(640px 340px at 82% -8%, color-mix(in srgb, #8e6be8 16%, transparent), transparent 70%),
+    radial-gradient(520px 300px at 8% 0%, color-mix(in srgb, #0a84ff 15%, transparent), transparent 70%),
+    radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+}
+.preview-panel {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-bd);
+  border-radius: 16px;
+  box-shadow: var(--glass-hi), var(--shadow-lg);
+  backdrop-filter: blur(28px) saturate(1.45);
+  -webkit-backdrop-filter: blur(28px) saturate(1.45);
+}
+.mm-empty-card {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-bd);
+  border-radius: 18px;
+  box-shadow: var(--glass-hi), var(--shadow-md);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+}
+.mm-node, .bs-node {
+  transition: box-shadow 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.rp-mini-row {
+  border-radius: 9px;
+  transition: background 0.18s var(--ease), transform 0.18s var(--ease), color 0.18s var(--ease);
+}
+.rp-mini-row:hover {
+  background: color-mix(in srgb, var(--surface) 58%, transparent);
+  transform: translateX(2px);
+}
+
+/* 知识库 / 汇报 / 评审 主区域 */
+.kb-main,
+.rp-main {
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+.kb-toolbar,
+.rv-toolbar,
+.bs-main-bar,
+.gt-topbar {
+  background: color-mix(in srgb, var(--surface) 56%, transparent);
+  border-bottom-color: var(--glass-bd);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+}
+.kb-textarea {
+  background: transparent;
+}
+.kb-status,
+.rp-status,
+.rv-status,
+.gt-legend {
+  background: color-mix(in srgb, var(--surface-2) 58%, transparent);
+  border-top-color: var(--glass-bd);
+}
+
+/* 列表行与侧栏条目：与总览项目行一致的悬浮动效 */
+.rp-item,
+.lib-row,
+.kb-item,
+.rv-item,
+.bs-board-row,
+.gt-proj-row,
+.rp-quick-btn,
+.todo-row,
+.bs-tpl-card,
+.kb-tpl-card,
+.rp-section {
+  animation: ovRise 0.45s var(--ease) backwards;
+}
+.lib-list > :nth-child(1),
+.kb-list > :nth-child(1),
+.rp-list > :nth-child(1),
+.rv-list > :nth-child(1),
+.gt-proj-list > :nth-child(1),
+.todo-group > :nth-child(1) {
+  animation-delay: 40ms;
+}
+.lib-list > :nth-child(2),
+.kb-list > :nth-child(2),
+.rp-list > :nth-child(2),
+.rv-list > :nth-child(2),
+.gt-proj-list > :nth-child(2),
+.todo-group > :nth-child(2) {
+  animation-delay: 75ms;
+}
+.lib-list > :nth-child(3),
+.kb-list > :nth-child(3),
+.rp-list > :nth-child(3),
+.rv-list > :nth-child(3),
+.gt-proj-list > :nth-child(3),
+.todo-group > :nth-child(3) {
+  animation-delay: 110ms;
+}
+.lib-list > :nth-child(4),
+.kb-list > :nth-child(4),
+.rp-list > :nth-child(4),
+.rv-list > :nth-child(4),
+.gt-proj-list > :nth-child(4),
+.todo-group > :nth-child(4) {
+  animation-delay: 145ms;
+}
+.lib-list > :nth-child(5),
+.kb-list > :nth-child(5),
+.rp-list > :nth-child(5),
+.rv-list > :nth-child(5),
+.gt-proj-list > :nth-child(5),
+.todo-group > :nth-child(5) {
+  animation-delay: 180ms;
+}
+.lib-list > :nth-child(6),
+.kb-list > :nth-child(6),
+.rp-list > :nth-child(6),
+.rv-list > :nth-child(6),
+.gt-proj-list > :nth-child(6),
+.todo-group > :nth-child(6) {
+  animation-delay: 215ms;
+}
+.lib-list > :nth-child(n + 7),
+.kb-list > :nth-child(n + 7),
+.rp-list > :nth-child(n + 7),
+.rv-list > :nth-child(n + 7),
+.gt-proj-list > :nth-child(n + 7),
+.todo-group > :nth-child(n + 7) {
+  animation-delay: 240ms;
+}
+.bs-board-list > .bs-board-wrap {
+  animation: ovRise 0.45s var(--ease) backwards;
+}
+.bs-board-list > .bs-board-wrap:nth-child(1) {
+  animation-delay: 40ms;
+}
+.bs-board-list > .bs-board-wrap:nth-child(2) {
+  animation-delay: 85ms;
+}
+.bs-board-list > .bs-board-wrap:nth-child(3) {
+  animation-delay: 130ms;
+}
+.bs-board-list > .bs-board-wrap:nth-child(4) {
+  animation-delay: 175ms;
+}
+.bs-board-list > .bs-board-wrap:nth-child(n + 5) {
+  animation-delay: 210ms;
+}
+.rp-quick > .rp-quick-btn:nth-child(1) {
+  animation-delay: 30ms;
+}
+.rp-quick > .rp-quick-btn:nth-child(2) {
+  animation-delay: 85ms;
+}
+.rp-quick > .rp-quick-btn:nth-child(3) {
+  animation-delay: 140ms;
+}
+.rp-body > .rp-section:nth-child(1) {
+  animation-delay: 40ms;
+}
+.rp-body > .rp-section:nth-child(2) {
+  animation-delay: 100ms;
+}
+.rp-body > .rp-section:nth-child(3) {
+  animation-delay: 160ms;
+}
+.rv-body > :nth-child(1) {
+  animation-delay: 40ms;
+}
+.rv-body > :nth-child(2) {
+  animation-delay: 105ms;
+}
+.rv-body > :nth-child(3) {
+  animation-delay: 170ms;
+}
+.rp-item,
+.lib-row,
+.kb-item,
+.rv-item,
+.bs-board-row,
+.gt-proj-row {
+  transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease), box-shadow 0.22s var(--ease),
+    transform 0.18s var(--ease);
+}
+.rp-item:hover,
+.rv-item:hover,
+.bs-board-wrap:hover .bs-board-row,
+.gt-proj-row:hover,
+.kb-item:hover {
+  transform: translateX(2px);
+}
+.lib-row {
+  border-radius: 12px;
+  padding: 9px 11px;
+  background: color-mix(in srgb, var(--surface) 42%, transparent);
+  border: 1px solid transparent;
+  margin-bottom: 2px;
+}
+.lib-row:hover {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  border-color: var(--glass-bd);
+  transform: translateX(2px);
+  box-shadow: var(--shadow-sm);
+}
+.lib-row.active {
+  background: var(--glass-bg);
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--glass-bd));
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--glass-hi), var(--shadow-sm);
+}
+.rp-item {
+  border-radius: 11px;
+}
+.rp-item.active,
+.rv-item.active,
+.gt-proj-row.active,
+.bs-board-wrap.active .bs-board-row,
+.lib-type-wrap.active .lib-type-row,
+.lib-type-row.active {
+  background: var(--accent-fill);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent-fill) 88%, transparent), var(--shadow-sm);
+}
+.rv-item {
+  border-radius: 12px;
+}
+.bs-board-wrap {
+  border-radius: 11px;
+  transition: transform 0.18s var(--ease);
+}
+.gt-proj-row {
+  border-radius: 11px;
+}
+.kb-item.active {
+  background: var(--glass-bg);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--glass-bd));
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--glass-hi), var(--shadow-sm);
+}
+.kb-item-icon {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.todo-row {
+  border-radius: 13px;
+  border-color: var(--glass-bd);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-hi), var(--shadow-sm);
+  transition: border-color 0.2s var(--ease), box-shadow 0.22s var(--ease), transform 0.2s var(--ease), background 0.2s var(--ease);
+}
+.todo-row:hover {
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--glass-bd));
+  box-shadow: var(--glass-hi), 0 12px 26px -18px color-mix(in srgb, var(--accent) 55%, transparent), var(--shadow-sm);
+}
+.todo-check {
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+.todo-check:hover {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok-ink);
+  transform: scale(1.08);
+}
+.todo-check.on {
+  background: var(--ok-fill);
+  border-color: var(--ok-fill);
+  box-shadow: 0 0 0 3px var(--ok-soft);
+}
+.todo-add,
+.todo-cal {
+  animation: ovRise 0.55s var(--ease) backwards;
+}
+.todo-add {
+  animation-delay: 40ms;
+  border-radius: 16px;
+}
+.todo-cal {
+  animation-delay: 110ms;
+}
+.todo-stats {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bd);
+  border-radius: 14px;
+  box-shadow: var(--glass-hi), var(--shadow-sm);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  animation: ovRise 0.55s var(--ease) backwards;
+  animation-delay: 40ms;
+}
+.filter-chip,
+.todo-proj-filter {
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  border-color: var(--glass-bd);
+  transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.16s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+.filter-chip:hover {
+  background: var(--glass-bg);
+  transform: translateY(-1px);
+}
+.filter-chip.active {
+  background: var(--accent-fill);
+  border-color: transparent;
+  box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--accent-fill) 80%, transparent);
+}
+.cal-day {
+  border-radius: 10px;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease), box-shadow 0.2s var(--ease);
+}
+.cal-day:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.cal-day.today {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.cal-day.selected {
+  background: var(--accent-fill);
+  color: #ffffff;
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--accent-fill) 80%, transparent);
+}
+
+/* 日报周报 / 评审 / 知识库 / 资料库 模板与卡片 */
+.rp-quick-btn {
+  border-radius: 14px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bd);
+  box-shadow: var(--glass-hi), var(--shadow-sm);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  transition: border-color 0.2s var(--ease), box-shadow 0.22s var(--ease), transform 0.2s var(--ease), background 0.2s var(--ease);
+}
+.rp-quick-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--glass-bd));
+  box-shadow: var(--glass-hi), 0 14px 28px -16px color-mix(in srgb, var(--accent) 55%, transparent), var(--shadow-sm);
+}
+.rp-quick-backfill {
+  background: color-mix(in srgb, var(--surface) 40%, transparent);
+}
+.rp-main,
+.kb-main {
+  border-left: 1px solid transparent;
+}
+.rp-section {
+  padding: 11px 13px;
+  gap: 7px;
+  border-radius: 16px;
+}
+.rp-section-label {
+  font-size: 13px;
+  font-weight: 650;
+}
+.rp-textarea {
+  background: color-mix(in srgb, var(--input-bg) 68%, transparent);
+  border-color: var(--glass-bd);
+}
+.rp-textarea:focus {
+  border-color: var(--input-focus);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.rv-meta-grid {
+  padding: 13px 15px;
+}
+.rv-block {
+  padding: 13px 15px;
+}
+.rv-main {
+  background: transparent;
+}
+.rv-body {
+  background: transparent;
+}
+.rv-welcome,
+.rv-main {
+  color: var(--ink);
+}
+.rv-toolbar {
+  border-bottom-color: var(--glass-bd);
+}
+.rp-empty,
+.lib-empty,
+.todo-empty,
+.kb-welcome,
+.bs-welcome,
+.rv-welcome,
+.gt-welcome,
+.gt-empty {
+  animation: ovRise 0.55s var(--ease) backwards;
+  animation-delay: 60ms;
+}
+
+/* 头脑风暴 / 甘特图 */
+.bs-scratch {
+  background: color-mix(in srgb, var(--surface) 74%, transparent);
+  border-left-color: var(--glass-bd);
+  backdrop-filter: blur(22px) saturate(1.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+}
+.bs-scratch-foot {
+  background: color-mix(in srgb, var(--surface-2) 58%, transparent);
+}
+.bs-canvas {
+  background-color: var(--canvas-bg);
+  background-image:
+    radial-gradient(700px 360px at 84% -6%, color-mix(in srgb, #8e6be8 12%, transparent), transparent 70%),
+    radial-gradient(600px 320px at 6% 4%, color-mix(in srgb, #0a84ff 11%, transparent), transparent 70%),
+    radial-gradient(var(--canvas-dot) 1px, transparent 1.2px);
+  background-size: auto, auto, 22px 22px;
+}
+:root[data-theme='dark'] .bs-canvas {
+  background-image:
+    radial-gradient(700px 360px at 84% -6%, color-mix(in srgb, #8e6be8 17%, transparent), transparent 70%),
+    radial-gradient(600px 320px at 6% 4%, color-mix(in srgb, #0a84ff 16%, transparent), transparent 70%),
+    radial-gradient(var(--canvas-dot) 1px, transparent 1.2px);
+}
+.bs-tpl-card,
+.kb-tpl-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bd);
+  border-radius: 16px;
+  box-shadow: var(--glass-hi), var(--shadow-md);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease), border-color 0.24s var(--ease), background 0.24s var(--ease);
+}
+.bs-tpl-grid > :nth-child(1),
+.kb-tpl-grid > :nth-child(1) {
+  animation-delay: 60ms;
+}
+.bs-tpl-grid > :nth-child(2),
+.kb-tpl-grid > :nth-child(2) {
+  animation-delay: 120ms;
+}
+.bs-tpl-grid > :nth-child(3),
+.kb-tpl-grid > :nth-child(3) {
+  animation-delay: 180ms;
+}
+.kb-tpl-grid > :nth-child(4) {
+  animation-delay: 240ms;
+}
+.kb-tpl-grid > :nth-child(5) {
+  animation-delay: 300ms;
+}
+.bs-tpl-card:hover:not(:disabled),
+.kb-tpl-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--tpl, var(--accent)) 48%, var(--glass-bd));
+  box-shadow: var(--glass-hi), 0 16px 32px -18px color-mix(in srgb, var(--tpl, var(--accent)) 55%, transparent), var(--shadow-md);
+}
+.gt-scroll {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+}
+.gt-head {
+  background: color-mix(in srgb, var(--surface) 74%, transparent);
+  border-bottom-color: var(--glass-bd);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+}
+.gt-head-left {
+  background: color-mix(in srgb, var(--surface) 74%, transparent);
+  border-right-color: var(--glass-bd);
+}
+.gt-grid-body {
+  background: transparent;
+}
+.gt-topbar {
+  border-bottom-color: var(--glass-bd);
+}
+.gt-legend {
+  border-top-color: var(--glass-bd);
+}
+.gt-proj-row.active > i,
+.bs-board-wrap.active .bs-board-row {
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent-fill) 88%, transparent);
+}
+.gt-bar {
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gt-c, #007aff) 36%, transparent), 0 2px 8px -4px color-mix(in srgb, var(--gt-c, #007aff) 45%, transparent);
+}
+.gt-bar-fill {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gt-c, #007aff) 78%, #ffffff), var(--gt-c, #007aff));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--gt-c, #007aff) 45%, transparent);
+}
+.gt-ms i {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 12px color-mix(in srgb, var(--gt-c, var(--accent)) 65%, transparent);
+}
+.gt-empty .empty-art,
+.gt-welcome .empty-art,
+.rv-welcome .empty-art,
+.home-empty .empty-art,
+.bs-welcome .empty-art {
+  animation: ovFloat 5.5s ease-in-out infinite alternate;
+}
+
+/* 空状态图标与通用装饰 */
+.empty-art,
+.pv-ph-ico {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 22%, var(--surface)), color-mix(in srgb, #8e6be8 12%, var(--surface)));
+  color: var(--accent-text);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line-2));
+  box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--accent) 70%, transparent), var(--glass-hi);
+}
+.empty-art {
+  border-radius: 26px;
+}
+.pv-ph-ico {
+  border-radius: 13px;
+}
+.lib-detail {
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  border-left-color: var(--glass-bd);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+}
+.lib-form {
+  background: color-mix(in srgb, var(--surface-2) 62%, transparent);
+  border-color: var(--glass-bd);
+  border-radius: 14px;
+}
+.lib-form-foot .btn.primary,
+.rp-quick-btn .rp-chip {
+  transition: box-shadow 0.2s var(--ease), transform 0.18s var(--ease), background 0.2s var(--ease);
+}
+.kb-welcome,
+.bs-welcome {
+  margin-inline: auto;
+}
+.kb-welcome h2,
+.bs-welcome h2,
+.rv-welcome h2,
+.gt-welcome h2,
+.gt-empty h3,
+.rp-empty h3,
+.lib-empty h3,
+.todo-empty h3,
+.home-empty h2 {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.lib-empty,
+.todo-empty {
+  animation: ovRise 0.55s var(--ease) backwards;
+}
+.lib-empty .pv-ph-ico,
+.todo-empty .pv-ph-ico,
+.rp-empty .pv-ph-ico {
+  animation: ovFloat 5.5s ease-in-out infinite alternate;
+}
+
+/* 动效关键帧（与总览一致） */
+@keyframes ovFloat {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+@keyframes ovRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.975);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 响应式：保持首页统计卡在窄窗口换行 */
+@media (max-width: 1180px) {
+  .stat-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stat-card:nth-child(3) {
+    border-right: 1px solid var(--glass-bd);
+  }
+}
+@media (max-width: 720px) {
+  .stat-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 减弱透明度：关闭毛玻璃，保证可读性 */
+@media (prefers-reduced-transparency: reduce) {
+  .stat-card,
+  .project-card,
+  .project-card.add-card,
+  .home-empty,
+  .side-card,
+  .preview-panel,
+  .mm-empty-card,
+  .modal,
+  .search-drop,
+  .ctx-menu,
+  .lib-link-pop,
+  .kb-versions,
+  .todo-add,
+  .todo-cal,
+  .todo-stats,
+  .todo-row,
+  .rp-quick-btn,
+  .rp-section,
+  .rv-meta-grid,
+  .rv-block,
+  .bs-tpl-card,
+  .kb-tpl-card,
+  .lib-row,
+  .lib-form,
+  .lib-detail,
+  .kb-main,
+  .rp-main,
+  .kb-toolbar,
+  .bs-main-bar,
+  .rv-toolbar,
+  .gt-topbar,
+  .gt-head,
+  .gt-head-left,
+  .gt-view,
+  .bs-scratch,
+  .modal-foot,
+  .kb-status,
+  .rp-status,
+  .rv-status,
+  .gt-legend,
+  .info-panel,
+  .lib-side,
+  .kb-side,
+  .rp-side,
+  .bs-side,
+  .gt-side,
+  .rv-side,
+  .module-count,
+  .search-input,
+  .btn.ghost,
+  .filter-chip {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .stat-card,
+  .project-card,
+  .side-card,
+  .todo-cal,
+  .todo-add,
+  .rp-section,
+  .rv-meta-grid,
+  .rv-block,
+  .bs-tpl-card,
+  .kb-tpl-card,
+  .modal,
+  .search-drop,
+  .ctx-menu,
+  .lib-link-pop,
+  .kb-versions,
+  .preview-panel,
+  .mm-empty-card,
+  .home-empty {
+    background: var(--surface) !important;
+  }
+  .kb-main,
+  .rp-main,
+  .lib-detail,
+  .bs-scratch,
+  .gt-scroll,
+  .gt-head,
+  .gt-head-left {
+    background: var(--surface) !important;
+  }
+  .todo-row,
+  .lib-row {
+    background: var(--surface) !important;
+  }
+  .app-main::before,
+  .app-main::after {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .home-head h1,
+  .module-head h1 {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: currentColor;
+  }
+  .app-main::before,
+  .app-main::after {
+    display: none;
+  }
+}

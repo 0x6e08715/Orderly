@@ -5,6 +5,7 @@ import { presetOf } from '../lib/industries';
 import { formatUpdated } from '../lib/format';
 import { useStore } from '../store';
 import ProjectModal from './ProjectModal';
+import CountUp from './CountUp';
 
 function stageIndex(p: Project): { idx: number; total: number } {
   const preset = presetOf(p.industry);
@@ -80,23 +81,33 @@ export default function Home() {
       <section className="stat-row">
         <div className="stat-card">
           <span className="stat-label">全部项目</span>
-          <strong className="stat-num">{stats.total}</strong>
+          <strong className="stat-num">
+            <CountUp value={stats.total} />
+          </strong>
         </div>
         <div className="stat-card">
           <span className="stat-label">进行中</span>
-          <strong className="stat-num accent">{stats.running}</strong>
+          <strong className="stat-num accent">
+            <CountUp value={stats.running} />
+          </strong>
         </div>
         <div className="stat-card">
           <span className="stat-label">已归档</span>
-          <strong className="stat-num">{stats.archived}</strong>
+          <strong className="stat-num">
+            <CountUp value={stats.archived} />
+          </strong>
         </div>
         <div className="stat-card">
           <span className="stat-label">平均进度</span>
-          <strong className="stat-num">{stats.avg}%</strong>
+          <strong className="stat-num">
+            <CountUp value={stats.avg} />%
+          </strong>
         </div>
         <div className="stat-card">
           <span className="stat-label">关联文件夹</span>
-          <strong className="stat-num">{stats.folders}</strong>
+          <strong className="stat-num">
+            <CountUp value={stats.folders} />
+          </strong>
         </div>
       </section>
 

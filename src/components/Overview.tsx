@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import CountUp from './CountUp';
 import {
   ArrowUpRight,
   BookOpen,
@@ -98,32 +99,6 @@ function resultTone(result: string): string {
   if (result === '有条件通过') return 'warn';
   if (result === '不通过') return 'bad';
   return 'none';
-}
-
-function useCountUp(target: number, duration = 900): number {
-  const [val, setVal] = useState(target);
-  useEffect(() => {
-    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setVal(target);
-      return;
-    }
-    let raf = 0;
-    const start = performance.now();
-    setVal(0);
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setVal(Math.round(target * eased));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target, duration]);
-  return val;
-}
-
-function CountUp({ value }: { value: number }) {
-  return <>{useCountUp(value)}</>;
 }
 
 interface CardHeadProps {

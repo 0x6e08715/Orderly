@@ -1,16 +1,16 @@
 # Orderly 交付清单与交付记录
 
-## 一、交付物清单（v0.13.0）
+## 一、交付物清单（v0.14.0）
 
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
-| 源码仓库 | https://github.com/0x6e08715/Orderly | `main` 分支，Tag `v0.13.0` |
-| 中文安装包 | GitHub Releases：`Orderly_0.13.0_x64_zh-CN.msi` | Windows x64，简体中文安装向导（WiX `zh-CN` / ProductLanguage 2052），约 5.3 MB |
-| 免安装便携版 | GitHub Releases：`Orderly_0.13.0_x64_portable.zip` | 解压后直接运行 `orderly.exe` |
+| 源码仓库 | https://github.com/0x6e08715/Orderly | `main` 分支，Tag `v0.14.0` |
+| 中文安装包 | GitHub Releases：`Orderly_0.14.0_x64_zh-CN.msi` | Windows x64，简体中文安装向导（WiX `zh-CN` / ProductLanguage 2052），约 5.3 MB |
+| 免安装便携版 | GitHub Releases：`Orderly_0.14.0_x64_portable.zip` | 解压后直接运行 `orderly.exe` |
 | 使用说明 | `README.md` | 功能说明、目录结构、构建与测试命令 |
 | 交付文档 | `docs/DELIVERY.md` | 本文件：交付清单、去修改痕迹说明、交付记录 |
 
-下载页：https://github.com/0x6e08715/Orderly/releases/tag/v0.13.0
+下载页：https://github.com/0x6e08715/Orderly/releases/tag/v0.14.0
 
 ## 二、去修改痕迹与干净构建检查
 
@@ -21,16 +21,17 @@
 - [x] 安装包与便携版直接来自 release 构建产物，源码与产物版本号一致（`package.json` / `src-tauri/Cargo.toml` / `src-tauri/tauri.conf.json`）
 - [x] 中文安装包检查：MSI 文件名带 `_zh-CN`、`ProductLanguage = 2052`、向导对话框与完成页为简体中文、结束页选项为「安装完成后运行 Orderly」
 
-## 三、发布前检查清单（v0.13.0 已完成）
+## 三、发布前检查清单（v0.14.0 已完成）
 
 - [x] `npm run build`（tsc + vite）通过
-- [x] `cargo test --manifest-path src-tauri/Cargo.toml` 全部通过（v0.13.0：18 项）
-- [x] `npx tauri build` 生成 `orderly.exe`（14.3 MB）与 `Orderly_0.13.0_x64_zh-CN.msi`（5.30 MB）
-- [x] 界面去噪实测：项目 / 头脑风暴 / 甘特图 / 待办 / 知识库 / 资料库去掉页头说明；总览去掉 kicker、卡片底部提示与内部滚动条（1440×900 一屏 `scrollHeight = 880`）；各模块空状态只保留标题与按钮；项目 / 设置 / 甘特任务 / 补写汇报弹窗无副标题，底部按钮右对齐；资料库、评审记录、日报周报无多余侧栏说明与字段解释
-- [x] README 截图重拍：总览、隐藏项目名总览、首页、日报周报、评审记录、甘特图、头脑风暴、资料库、项目导图共 9 张（画廊 2×4 共 8 张 + 首屏大图）；截图不暴露「河北电校」与本机路径
-- [x] 测试数据清理：演示用的 8 条待办、8 份汇报、6 个甘特任务、2 条评审、1 张画布、1 篇知识库页面全部删除，项目（2）/ 资料库（9）/ 知识库（2）恢复原状，隐藏项目名称状态恢复关闭，不污染用户数据
-- [x] Release 版实测：`0.13.0` 启动即总览，侧栏无「工作区」分组标题，总览无 kicker / 卡片底部说明，数据计数干净
-- [x] 打 Tag `v0.13.0`、推送、创建 GitHub Release 并上传附件（MSI 5,558,272 字节；便携版 zip 5,234,693 字节）
+- [x] `cargo test --manifest-path src-tauri/Cargo.toml` 全部通过（v0.14.0：18 项）
+- [x] `npx tauri build` 生成 `orderly.exe`（14.3 MB）与 `Orderly_0.14.0_x64_zh-CN.msi`（5.30 MB）
+- [x] 统一主题实测（深色 / 浅色）：全局极光背景与漂移光斑、玻璃卡片 / 侧栏 / 弹窗 / 浮层、渐变标题、玻璃按钮与胶囊；首页 5 张 KPI 玻璃卡 + CountUp 数字滚动 + 进度条生长；项目工作区侧栏卡片 / 预览面板 / 画布氛围渐变；待办 / 资料库 / 知识库 / 头脑风暴 / 甘特图 / 评审记录 / 日报周报在空状态与有数据状态均正常
+- [x] 动效与可访问性：`ovRise` 错峰入场、`ovFloat` 空状态漂浮、`ovBarGrowX` 进度条 / 任务条、悬浮抬升与选中蓝色光晕；`prefers-reduced-motion` / `prefers-reduced-transparency` / `forced-colors` 回退规则已补齐；总览 1440×900 一屏 `scrollHeight = 880`
+- [x] README 更新：新增「统一视觉与动效」说明；9 张截图按新主题重拍（总览、隐藏项目名总览、首页、日报周报、评审记录、甘特图、头脑风暴、资料库、项目导图），不暴露「河北电校」与本机路径
+- [x] 测试数据清理：演示用的 8 条待办、8 份汇报、6 个甘特任务、2 条评审、1 张画布、1 篇知识库页面全部删除，项目（2）/ 资料库（9）/ 知识库（2）恢复原状，隐藏项目名称状态恢复关闭，主题恢复「跟随系统」，不污染用户数据
+- [x] Release 版实测：`0.14.0` 版本号正确、深色主题下首页 KPI 玻璃卡 `backdrop-filter` 生效、渐变标题生效、数据计数干净
+- [x] 打 Tag `v0.14.0`、推送、创建 GitHub Release 并上传附件（MSI 5,562,368 字节；便携版 zip 5,237,377 字节）
 
 ## 四、交付记录
 
@@ -44,6 +45,7 @@
 | v0.11.0 | 2026-12-29 | 启动首屏「总览」大屏：Apple 玻璃质感、KPI / 项目进度 / 待办 / 汇报打卡 / 排期 / 评审 / 趋势 / 模块入口与组件动画 | https://github.com/0x6e08715/Orderly/releases/tag/v0.11.0 |
 | v0.12.0 | 2026-12-29 | 总览小眼睛隐藏项目名称（项目 A / 项目 B 代称）；README 更新总览 / 日报周报截图 | https://github.com/0x6e08715/Orderly/releases/tag/v0.12.0 |
 | v0.13.0 | 2026-12-29 | 界面去噪：移除不必要的辅助标签与说明（页头副标题、空状态解释、侧栏 / 弹窗 / 表单提示），README 9 张截图重拍 | https://github.com/0x6e08715/Orderly/releases/tag/v0.13.0 |
+| v0.14.0 | 2026-12-29 | 全站统一主题与动效：极光背景、玻璃材质卡片 / 侧栏 / 弹窗、渐变标题、首页数字滚动与进度条生长，README 截图重拍 | https://github.com/0x6e08715/Orderly/releases/tag/v0.14.0 |
 
 ## 五、升级与数据兼容
 
