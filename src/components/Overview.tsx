@@ -452,6 +452,10 @@ export default function Overview() {
   const totalProjects = d.projects.length;
   const todayFull = `${today.slice(0, 4)} 年 ${Number(today.slice(5, 7))} 月 ${Number(today.slice(8, 10))} 日 ${weekdayLabel(today)}`;
   const schedShown = d.schedule.slice(0, 4);
+  /** 卡片只展示前 2 个项目，其余通过「查看全部」跳转项目列表，避免卡片被撑高或出现内部滚动条 */
+  const overviewProjects = d.projects.slice(0, 2);
+  const hiddenProjects = Math.max(0, d.projects.length - overviewProjects.length);
+  const reviewsShown = d.reviews.slice(0, 4);
   /** 隐藏项目名称时改用「项目 A / 项目 B…」代称（投屏 / 录屏演示时保护项目名） */
   const nameOf = (p: Project): string => (hideNames ? d.aliasOf.get(p.id) ?? '项目' : p.name);
 
@@ -701,7 +705,7 @@ export default function Overview() {
                 </div>
               ) : (
                 <div className="ov-projects-list">
-                  {d.projects.map((p, idx) => {
+                  {overviewProjects.map((p, idx) => {
                     const preset = presetOf(p.industry);
                     const pct = clampPct(p.progress);
                     return (
@@ -731,6 +735,11 @@ export default function Overview() {
                       </button>
                     );
                   })}
+                  {hiddenProjects > 0 ? (
+                    <button type="button" className="ov-more-link" onClick={() => setModule('projects')}>
+                      还有 {hiddenProjects} 个项目，查看全部 →
+                    </button>
+                  ) : null}
                 </div>
               )}
             </section>
@@ -762,7 +771,7 @@ export default function Overview() {
                 </div>
               ) : (
                 <div className="ov-check-list">
-                  {d.projects.map((p) => {
+                  {overviewProjects.map((p) => {
                     const hasDaily = d.todayDaily.has(p.id);
                     const hasWeekly = d.weekWeekly.has(p.id);
                     return (
@@ -794,6 +803,11 @@ export default function Overview() {
                       </div>
                     );
                   })}
+                  {hiddenProjects > 0 ? (
+                    <button type="button" className="ov-more-link" onClick={() => setModule('projects')}>
+                      还有 {hiddenProjects} 个项目，查看全部 →
+                    </button>
+                  ) : null}
                 </div>
               )}
             </section>
@@ -969,16 +983,22 @@ export default function Overview() {
                 </div>
               ) : (
                 <div className="ov-review-list">
-                  {d.reviews.slice(0, 4).map(({ review: r, project: p }) => (
-                    <button key={r.id} type="button" className="ov-review-row" onClick={() => goProject(p, 'reviews')} title={`打开「${nameOf(p)}」的评审记录`}>
+                  {reviewsShown.map(({ review: r, project: p }) => (
+                    <button
+                      key={r.id}
+                      type="button"
+                      className="ov-review-row"
+                      onClick={() => goProject(p, 'reviews')}
+                      title={`${r.title} · ${r.kind || '评审'} · ${nameOf(p)}（打开评审记录）`}
+                    >
                       <span className="ov-review-top">
                         <span className={`ov-res-chip ${resultTone(r.result)}`}>{r.result || '待定'}</span>
+                        <span className="ov-review-meta">
+                          {r.kind || '评审'} · {nameOf(p)}
+                        </span>
                         <span className="ov-review-date">{r.reviewDate}</span>
                       </span>
                       <span className="ov-review-title">{r.title}</span>
-                      <span className="ov-review-meta">
-                        {r.kind || '评审'} · {nameOf(p)}
-                      </span>
                     </button>
                   ))}
                 </div>

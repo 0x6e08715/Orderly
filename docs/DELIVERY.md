@@ -1,17 +1,17 @@
 # Orderly 交付清单与交付记录
 
-## 一、交付物清单（v0.15.0）
+## 一、交付物清单（v0.15.1）
 
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
-| 源码仓库 | https://github.com/0x6e08715/Orderly | `main` 分支，Tag `v0.15.0` |
-| 中文安装包 | GitHub Releases：`Orderly_0.15.0_x64_zh-CN.msi` | Windows x64，简体中文安装向导（WiX `zh-CN` / ProductLanguage 2052），约 5.3 MB |
-| 免安装便携版 | GitHub Releases：`Orderly_0.15.0_x64_portable.zip` | 解压后直接运行 `orderly.exe` |
+| 源码仓库 | https://github.com/0x6e08715/Orderly | `main` 分支，Tag `v0.15.1` |
+| 中文安装包 | GitHub Releases：`Orderly_0.15.1_x64_zh-CN.msi` | Windows x64，简体中文安装向导（WiX `zh-CN` / ProductLanguage 2052），约 5.3 MB |
+| 免安装便携版 | GitHub Releases：`Orderly_0.15.1_x64_portable.zip` | 解压后直接运行 `orderly.exe` |
 | 使用说明 | `README.md` | 功能说明、目录结构、构建与测试命令、许可证 |
 | 交付文档 | `docs/DELIVERY.md` | 本文件：交付清单、去修改痕迹说明、交付记录 |
 | 许可证 | `LICENSE` | MIT License（Copyright © 2026 Orderly Contributors） |
 
-下载页：https://github.com/0x6e08715/Orderly/releases/tag/v0.15.0
+下载页：https://github.com/0x6e08715/Orderly/releases/tag/v0.15.1
 
 ## 二、去修改痕迹与干净构建检查
 
@@ -22,15 +22,16 @@
 - [x] 安装包与便携版直接来自 release 构建产物，源码与产物版本号一致（`package.json` / `src-tauri/Cargo.toml` / `src-tauri/tauri.conf.json`）
 - [x] 中文安装包检查：MSI 文件名带 `_zh-CN`、`ProductLanguage = 2052`、向导对话框与完成页为简体中文、结束页选项为「安装完成后运行 Orderly」
 
-## 三、发布前检查清单（v0.15.0 已完成）
+## 三、发布前检查清单（v0.15.1 已完成）
 
 - [x] `npm run build`（tsc + vite）通过
-- [x] `cargo test --manifest-path src-tauri/Cargo.toml` 全部通过（v0.15.0：18 项）
-- [x] `npx tauri build` 生成 `orderly.exe`（14.3 MB）与 `Orderly_0.15.0_x64_zh-CN.msi`（5.31 MB）
-- [x] 知识库图标实测：侧栏页面图标与模板卡片图标改用 30 个 Lucide 矢量图标（语义配色图标砖）；工具栏图标按钮 + 6×5 图标选择浮层正常打开 / 选择 / 关闭，选中高亮与标签正确
-- [x] 兼容旧数据实测：数据库原有 `🚀` / `🛠️` emoji 图标页面正确显示为矢量图标，未修改数据库；选择新图标后未保存状态提示正常，刷新后丢弃；`seed_demo.rs` 图标同步改为 `rocket` / `wrench`
-- [x] Release 版实测：`0.15.0` 版本号正确、知识库两篇页面矢量图标正常、图标选择浮层 30 项、背景实色可读、数据保持原状（2 个项目 / 9 份资料 / 2 篇知识库，其他 0）
-- [x] 打 Tag `v0.15.0`、推送、创建 GitHub Release 并上传附件（MSI 5,566,464 字节；便携版 zip 5,244,043 字节）
+- [x] `cargo test --manifest-path src-tauri/Cargo.toml` 全部通过（v0.15.1：18 项）
+- [x] `npx tauri build` 生成 `orderly.exe`（14.3 MB）与 `Orderly_0.15.1_x64_zh-CN.msi`（5.31 MB）
+- [x] 多数据压力测试：临时创建 6 个项目（含超长项目名）、35 条待办、34 份汇报、12 个甘特任务、10 条长标题评审、12 张画布、8 篇知识库页面；实测卡片按行等高（179 / 267 / 196）、无内部滚动容器、页面 `scrollHeight = clientHeight = 880`；项目 / 打卡只显示前 2 项 + 「还有 N 个项目，查看全部 →」，待办 / 排期 / 评审各 4 条，长文本单行省略
+- [x] 测试数据清理：35 条待办、34 份汇报、12 个甘特任务、10 条评审、12 张画布、8 篇知识库页面、4 个临时项目及其文件夹全部删除；项目恢复 2 个、资料库 9 份、知识库 2 篇，其他为 0，隐藏项目名称状态 0，主题跟随系统
+- [x] README 更新：功能亮点补充「多数据不变形」；总览与隐藏项目名两张截图按新版评审卡重拍（`overview.png` / `overview-masked.png`）
+- [x] Release 版实测：`0.15.1` 版本号正确；基线数据下 2 项目卡片高 179 / 待办排期评审 168 / 趋势模块 196，页面 880 无滚动条；数据计数干净
+- [x] 打 Tag `v0.15.1`、推送、创建 GitHub Release 并上传附件（MSI 5,566,464 字节；便携版 zip 5,244,632 字节）
 
 ## 四、交付记录
 
@@ -47,6 +48,7 @@
 | v0.14.0 | 2026-12-29 | 全站统一主题与动效：极光背景、玻璃材质卡片 / 侧栏 / 弹窗、渐变标题、首页数字滚动与进度条生长，README 截图重拍 | https://github.com/0x6e08715/Orderly/releases/tag/v0.14.0 |
 | v0.14.1 | 2026-12-29 | README 新增许可证章节与 MIT 徽章；仓库补充 MIT `LICENSE` 与许可证元数据 | https://github.com/0x6e08715/Orderly/releases/tag/v0.14.1 |
 | v0.15.0 | 2026-12-29 | 知识库页面图标改用 Lucide 矢量图标（30 种图标 + 语义配色、玻璃图标选择器），旧 emoji 自动映射 | https://github.com/0x6e08715/Orderly/releases/tag/v0.15.0 |
+| v0.15.1 | 2026-12-29 | 总览卡片多数据防变形：展示上限 + 查看全部链接、评审卡紧凑两行、移除内部滚动条，大量数据仍等高并保持一屏 | https://github.com/0x6e08715/Orderly/releases/tag/v0.15.1 |
 
 ## 五、升级与数据兼容
 

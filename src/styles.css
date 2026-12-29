@@ -9694,3 +9694,72 @@ textarea:focus-visible {
     background: var(--surface) !important;
   }
 }
+
+/* ==========================================================================
+   总览卡片多数据防变形：固定展示上限、单行截断、无内部滚动条
+   ========================================================================== */
+.ov-projects-list,
+.ov-check-list,
+.ov-sched-list {
+  overflow: visible;
+  max-height: none;
+  padding-right: 0;
+  margin-right: 0;
+}
+.ov-proj-row {
+  padding: 6px 9px 6px 10px;
+}
+.ov-proj-top b {
+  min-width: 0;
+}
+.ov-check-row,
+.ov-todo-row,
+.ov-sched-row {
+  min-width: 0;
+}
+.ov-more-link {
+  padding: 4px 8px 0;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ov-check-list > .ov-more-link,
+.ov-projects-list > .ov-more-link {
+  padding-left: 8px;
+}
+/* 最近评审：两行紧凑排布（结果 / 类型 · 项目 / 日期 + 单行标题），4 条也不会撑高行 */
+.ov-review-list {
+  gap: 5px;
+}
+.ov-review-row {
+  padding: 5px 8px;
+  gap: 2px;
+}
+.ov-review-top {
+  justify-content: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.ov-review-meta {
+  flex: 1;
+  min-width: 0;
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.ov-review-date {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.ov-review-title {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: normal;
+}
+.ov-review-row:hover .ov-review-title {
+  color: var(--accent-text);
+}
