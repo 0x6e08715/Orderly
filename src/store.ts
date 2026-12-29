@@ -2,11 +2,19 @@ import { create } from 'zustand';
 import { api, type FsNode, type PreviewResult, type Project, type ScanResult, type Theme, type VersionGroup } from './api';
 import { applySettings, loadSettings, saveSettings, type AppSettings } from './lib/theme';
 
-export type ModuleKey = 'projects' | 'brainstorm' | 'gantt' | 'todos' | 'knowledge' | 'library';
+export type ModuleKey = 'overview' | 'projects' | 'brainstorm' | 'gantt' | 'todos' | 'knowledge' | 'library';
 
 export interface Selection {
   node: FsNode;
   group?: VersionGroup;
+}
+
+/** 从总览跳转到某个项目的指定视图（导图 / 评审记录 / 日报周报），由 Workspace 消费 */
+export interface PendingProjectView {
+  projectId: string;
+  view: 'map' | 'reviews' | 'reports';
+  reportKind?: 'daily' | 'weekly';
+  reportBackfill?: boolean;
 }
 
 interface AppStore {
@@ -23,6 +31,10 @@ interface AppStore {
   toast: string | null;
 
   activeModule: ModuleKey;
+  /** 由总览发起的项目内视图跳转请求（Workspace 挂载后读取并清除） */
+  pendingProjectView: PendingProjectView | null;
+  requestProjectView: (v: PendingProjectView) => void;
+  clearPendingProjectView: () => void;
   settings: AppSettings;
   settingsOpen: boolean;
   /** 菜单「文件 › 新建项目」/ ⌘N 的待处理请求（等首页挂载后弹出新建项目表单） */
@@ -80,7 +92,8 @@ export const useStore = create<AppStore>((set, get) => ({
   collapsed: {},
   toast: null,
 
-  activeModule: 'projects',
+  activeModule: 'overview',
+  pendingProjectView: null,
   settings: initialSettings,
   settingsOpen: false,
   pendingNewProject: false,
@@ -232,8 +245,21 @@ export const useStore = create<AppStore>((set, get) => ({
   },
 
   setModule: (m) => set({ activeModule: m }),
+  requestProjectView: (v) => set({ pendingProjectView: v, activeModule: 'projects' }),
+  clearPendingProjectView: () => set({ pendingProjectView: null }),
   setSettingsOpen: (open) => set({ settingsOpen: open }),
-  requestNewProject: () => set({ activeModule: 'projects', pendingNewProject: true }),
+  // 菜单 / 快捷键 / 总览的「新建项目」：无论当前是否打开着某个项目，都回到项目列表并弹出新建表单
+  requestNewProject: () =>
+    set({
+      activeModule: 'projects',
+      activeId: null,
+      scan: null,
+      themes: [],
+      selected: null,
+      preview: null,
+      collapsed: {},
+      pendingNewProject: true,
+    }),
   clearNewProject: () => set({ pendingNewProject: false }),
   updateSettings: (patch) => {
     const next = { ...get().settings, ...patch };

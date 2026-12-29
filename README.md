@@ -33,9 +33,17 @@
 
 全部数据保存在本机 SQLite（`%APPDATA%\com.orderly.desktop\orderly.db`），不联网也能用。
 
-![Orderly 项目思维导图](docs/screenshots/mindmap.png)
+![Orderly 总览大屏](docs/screenshots/overview.png)
 
 ## 功能亮点
+
+### 🖥 启动首屏 · 总览大屏
+
+- 打开软件第一屏是 **Apple 玻璃质感**的项目总览：极光光斑背景、毛玻璃卡片、错峰入场 / 数字滚动 / 进度环 / 柱状图生长等动画（深色 / 浅色主题自适应，支持系统「减弱动态效果」）
+- **5 张 KPI**：全部项目、平均进度（进度环）、未完成待办（逾期 / 今日到期）、汇报打卡（今日日报 / 本周周报）、排期任务（进行中 / 里程碑 / 逾期）
+- **7 张卡片**：项目进度、日报周报打卡、待办提醒、近期排期（未来 14 天与逾期）、最近评审、近 7 天工作趋势（完成待办 + 写日报双柱图）、模块入口
+- **卡片都能直接操作**：点项目进入导图；点「今日日报 / 本周周报」未写标签直接跳到该项目对应汇报；待办可在总览直接勾选完成；排期跳甘特图；评审直达项目评审页签
+- 侧栏「总览」随时可回（`Ctrl + 0`），`Ctrl + R` 重新汇总
 
 ### 🗂 项目与思维导图
 
@@ -86,7 +94,7 @@
 
 ## 下载与安装
 
-前往 **[GitHub Releases](https://github.com/0x6e08715/Orderly/releases/latest)** 下载最新版本（当前 `v0.10.0`）：
+前往 **[GitHub Releases](https://github.com/0x6e08715/Orderly/releases/latest)** 下载最新版本（当前 `v0.11.0`）：
 
 | 文件 | 说明 |
 | --- | --- |
@@ -104,7 +112,8 @@
 | --- | --- |
 | `Ctrl + N` | 新建项目 |
 | `Ctrl + K` | 搜索（当前模块） |
-| `Ctrl + R` | 刷新 / 重新扫描项目 |
+| `Ctrl + R` | 刷新 / 重新扫描项目 / 重新汇总总览 |
+| `Ctrl + 0` | 回到总览（启动首屏） |
 | `Ctrl + 1 … 6` | 切换模块：项目 / 头脑风暴 / 甘特图 / 待办 / 知识库 / 资料库 |
 | `Ctrl + ,` | 打开设置 |
 | `Ctrl + S` | 保存当前知识库页面 / 评审记录 / 日报周报 / 头脑风暴画布 |
@@ -160,7 +169,8 @@ cargo run --manifest-path src-tauri/Cargo.toml --example scan_demo -- "$env:APPD
 ```text
 src/                        前端（React + TypeScript + Zustand）
   components/
-    Sidebar / Home / ProjectModal / Workspace / MindMap / PreviewPanel / PreviewContent
+    Sidebar / Overview / Home / ProjectModal / Workspace / MindMap / PreviewPanel / PreviewContent
+    Overview                启动首屏总览大屏（KPI / 项目进度 / 待办 / 汇报打卡 / 排期 / 评审 / 趋势 / 模块入口）
     Brainstorm              头脑风暴（便签 / 导图节点 / 画笔 / 速记 / 撤销重做 / 自动保存）
     Gantt / GanttView       甘特图（项目列表 + 时间轴：拖动改期 / 里程碑 / 任务弹窗）
     ReviewsView             评审记录（列表 / 编辑器 / 结论与跟进事项）
@@ -217,7 +227,8 @@ scripts/make-app-icon.mjs   应用图标生成脚本
 
 | 版本 | 主要内容 |
 | --- | --- |
-| **v0.10.0** | 日报周报支持补写往日 / 往期：日期 / 周选择、已有汇报打开或按署名新建、历史按月分组 |
+| **v0.11.0** | 启动首屏「总览」大屏：Apple 玻璃质感、KPI / 项目 / 待办 / 汇报打卡 / 排期 / 评审 / 趋势 / 模块入口与组件动画 |
+| v0.10.0 | 日报周报支持补写往日 / 往期：日期 / 周选择、已有汇报打开或按署名新建、历史按月分组 |
 | v0.9.1 | 大目录导图性能优化：视口裁剪、超大目录折叠截断、搜索定位自动展开 |
 | v0.9.0 | 评审记录、项目台账导出、资料库互存、文件夹自动刷新、Git 仓库状态 |
 | v0.8.1 | 设置入口固定在侧栏底部 |

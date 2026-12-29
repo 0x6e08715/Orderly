@@ -19,7 +19,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         // Native menu bar: every main command is reachable from the menu (desktop HIG),
-        // with standard shortcuts (⌘N / ⌘R / ⌘K / ⌘1…6 / ⌘Q). Events are forwarded to the webview.
+        // with standard shortcuts (⌘0 总览 / ⌘N / ⌘R / ⌘K / ⌘1…6 / ⌘Q). Events are forwarded to the webview.
         .menu(|handle| {
             let about = MenuItemBuilder::with_id("about", "关于 Orderly").build(handle)?;
             let settings = MenuItemBuilder::with_id("settings", "设置…").build(handle)?;
@@ -50,6 +50,9 @@ pub fn run() {
                 .item(&back)
                 .build()?;
 
+            let m_overview = MenuItemBuilder::with_id("mod-overview", "总览")
+                .accelerator("CmdOrCtrl+0")
+                .build(handle)?;
             let m_projects = MenuItemBuilder::with_id("mod-projects", "项目")
                 .accelerator("CmdOrCtrl+1")
                 .build(handle)?;
@@ -80,6 +83,7 @@ pub fn run() {
                 .item(&t_dark)
                 .build()?;
             let view_menu = SubmenuBuilder::new(handle, "显示")
+                .item(&m_overview)
                 .item(&m_projects)
                 .item(&m_brainstorm)
                 .item(&m_gantt)

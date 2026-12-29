@@ -1,7 +1,8 @@
-import { BookOpen, BrainCircuit, ChartGantt, FolderKanban, Library, ListTodo, Settings, Waypoints } from 'lucide-react';
+import { BookOpen, BrainCircuit, ChartGantt, FolderKanban, LayoutDashboard, Library, ListTodo, Settings, Waypoints } from 'lucide-react';
 import { useStore, type ModuleKey } from '../store';
 
 const NAV: { key: ModuleKey; label: string; icon: React.ReactNode }[] = [
+  { key: 'overview', label: '总览', icon: <LayoutDashboard size={18} strokeWidth={1.9} /> },
   { key: 'projects', label: '项目', icon: <FolderKanban size={18} strokeWidth={1.9} /> },
   { key: 'brainstorm', label: '头脑风暴', icon: <BrainCircuit size={18} strokeWidth={1.9} /> },
   { key: 'gantt', label: '甘特图', icon: <ChartGantt size={18} strokeWidth={1.9} /> },

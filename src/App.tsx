@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import Sidebar from './components/Sidebar';
+import Overview from './components/Overview';
 import Home from './components/Home';
 import Workspace from './components/Workspace';
 import Library from './components/Library';
@@ -151,6 +152,7 @@ export default function App() {
     <div className="app-shell">
       <Sidebar />
       <main className="app-main">
+        {activeModule === 'overview' ? <Overview /> : null}
         {activeModule === 'projects' ? activeId ? <Workspace key={activeId} /> : <Home /> : null}
         {activeModule === 'library' ? <Library /> : null}
         {activeModule === 'knowledge' ? <Knowledge /> : null}

@@ -68,6 +68,8 @@ export default function Workspace() {
   const setFinal = useStore((s) => s.setFinal);
   const refreshThemes = useStore((s) => s.refreshThemes);
   const showToast = useStore((s) => s.showToast);
+  const pendingProjectView = useStore((s) => s.pendingProjectView);
+  const clearPendingProjectView = useStore((s) => s.clearPendingProjectView);
 
   const project = projects.find((p) => p.id === activeId) ?? null;
 
@@ -123,6 +125,22 @@ export default function Workspace() {
     void refreshThemes();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId]);
+
+  // 总览页发起的项目内视图跳转：打开评审记录 / 日报周报（可带「今日日报 / 本周周报 / 补写」请求）
+  useEffect(() => {
+    if (!pendingProjectView || pendingProjectView.projectId !== activeId) return;
+    if (pendingProjectView.view === 'reports') {
+      setWorkspaceView('reports');
+      setReportRequest({
+        kind: pendingProjectView.reportKind,
+        backfill: pendingProjectView.reportBackfill,
+        nonce: Date.now(),
+      });
+    } else {
+      setWorkspaceView(pendingProjectView.view);
+    }
+    clearPendingProjectView();
+  }, [pendingProjectView, activeId, clearPendingProjectView]);
 
   const loadGit = async () => {
     setGitLoading(true);
